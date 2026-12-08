@@ -135,6 +135,7 @@ MODES={
  'pro':('openai/gpt-oss-120b','Resuelve con máxima precisión, verifica los pasos y entrega el resultado completo.'),
  'python':('openai/gpt-oss-120b','Usa el intérprete Python remoto para resolver el problema y explica el resultado. No afirmes haber ejecutado código si la herramienta no se ejecutó.'),
  'creativo':('openai/gpt-oss-20b','Ofrece ideas originales y escritura creativa.'),
+ 'diagram':('openai/gpt-oss-120b','Crea una ilustración vectorial o un diagrama mediante código SVG autocontenido en un único bloque Markdown svg. Usa viewBox, rect, circle, ellipse, path, line, polyline, polygon y text. Solo colores sólidos y atributos SVG simples; sin scripts, enlaces, imágenes externas, CSS ni elementos interactivos. Ofrece un dibujo coherente, legible y original. No afirmes que es una fotografía.'),
  'research':('openai/gpt-oss-20b','Investiga con herramientas disponibles y cita fuentes verificables; no inventes enlaces.'),
  'deep':('openai/gpt-oss-120b','Realiza una investigación estructurada, contrasta fuentes, indica límites y aporta enlaces verificables.'),
  'data':('openai/gpt-oss-120b','Analiza datos, explica cálculos y presenta resultados con claridad.'),
@@ -324,7 +325,7 @@ async def chat(request):
     payload={'model':model,'messages':[{'role':'system','content':system}]+messages,'max_completion_tokens':4000 if mode=='pro' else 3000,'stream':True}
     if mode in ('research','deep'):payload.update(stream=False,tools=[{'type':'browser_search'}],tool_choice='required',reasoning_effort='medium' if mode=='deep' else 'low')
     elif mode in ('data','python') and os.getenv('ENABLE_CODE_TOOL')=='1':payload.update(stream=False,tools=[{'type':'code_interpreter'}],tool_choice='required' if mode=='python' else 'auto',reasoning_effort='medium')
-    elif model.startswith('openai/gpt-oss'):payload['reasoning_effort']='high' if mode=='pro' else ('medium' if mode in ('auto','avanzado','data','document','estudio','codigo') else 'low')
+    elif model.startswith('openai/gpt-oss'):payload['reasoning_effort']='high' if mode=='pro' else ('medium' if mode in ('auto','avanzado','data','document','estudio','codigo','diagram') else 'low')
     image=d.get('image')
     if image:
         if mode in ('research','deep','python'):return fail('Utiliza Automático o Razonamiento para analizar imágenes.')
