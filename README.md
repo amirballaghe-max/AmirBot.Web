@@ -15,3 +15,9 @@ Inicio: `uvicorn app:app --host 0.0.0.0 --port $PORT`. Mantener GROQ_API_KEY pri
 
 ## Estudio, programación y emprendimiento
 IA99 incorpora una configuración original de respuestas adaptadas al nivel y objetivo del usuario (behavior.py), selección automática de modos, cuestionarios autocorregibles, tarjetas de estudio, fórmulas MathML sencillas, diagramas SVG integrados y copia de código. Los cuestionarios se corrigen localmente en el navegador; sus respuestas no se sincronizan. No reproduce instrucciones privadas ni modelos exclusivos de ChatGPT. La generación visual es vectorial, no fotográfica. IA99_PRO_SELFTEST=studio habilita las pruebas temporales de esta actualización el 8 de diciembre de 2026.
+
+## Estudio multimedia
+- Pide «crea un vídeo educativo sobre...»; IA99 genera un guion estructurado y el botón Generar vídeo MP4 renderiza escenas ilustradas sin audio, hasta 48 segundos. Límite: 3 vídeos/día por usuario y 12 por servidor; una generación simultánea. No es generación cinematográfica ni de vídeo fotorrealista.
+- Adjunta hasta cuatro documentos de texto (5 MB cada uno, límite total de texto extraído), o una fotografía (10 MB antes de compresión). Los PDFs conservan referencias de página; los PDFs escaneados requieren capturas y OCR.
+- Editor local de imagen: rotar, brillo, escala de grises, PNG. OCR experimental en iframe aislado con Tesseract.js 5.1.1 desde CDN; revisar el texto antes de enviarlo. La visión semántica sigue dependiendo de los permisos de Groq; si falla, solo estadísticas básicas. No se ofrece edición semántica ni generación fotográfica.
+- IA99_PRO_SELFTEST=media comprueba guion de vídeo y generación de MP4, esquema SVG y presencia de controles, durante el 8 de diciembre de 2026.
