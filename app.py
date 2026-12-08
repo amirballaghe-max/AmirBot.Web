@@ -86,6 +86,7 @@ async def deployment_smoke_test():
             from PIL import Image
             img=io.BytesIO();Image.new('RGB',(64,64),(255,0,0)).save(img,format='PNG')
             await check_chat('vision','auto','¿Cuál es el color predominante? Responde en español con una palabra.',lambda a,e:'rojo' in a.lower(),{'image':'data:image/png;base64,'+base64.b64encode(img.getvalue()).decode()})
+            await check_chat('vector-generation','diagram','Crea un SVG sencillo con un círculo azul sobre fondo blanco, en un bloque de código.',lambda a,e:'<svg' in a and '<circle' in a)
             for fmt,signature in [('pdf',b'%PDF'),('docx',b'PK'),('xlsx',b'PK'),('pptx',b'PK'),('txt',b'IA99'),('md',b'IA99')]:
                 try:
                     r=await api('/api/export',{'format':fmt,'title':'Prueba IA99','text':'IA99 prueba\n\n# Datos\nValor de prueba: 42'})
