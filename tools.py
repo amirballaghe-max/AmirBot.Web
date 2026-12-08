@@ -27,8 +27,12 @@ def summarize_rows(rows):
 def extract(data,filename):
     ext=Path(filename).suffix.lower();f=io.BytesIO(data)
     if ext=='.pdf':
-        pdf=PdfReader(f);result='\n'.join(p.extract_text() or '' for p in islice(pdf.pages,30))
-        if result.strip():result=f'[Primeras {min(30,len(pdf.pages))} de {len(pdf.pages)} páginas; sin OCR]\n'+result
+        pdf=PdfReader(f);pages=[]
+        for i,p in enumerate(islice(pdf.pages,30),1):
+            t=p.extract_text() or ''
+            pages.append((i,t))
+        if not any(t.strip() for _,t in pages):raise ValueError('Este PDF parece escaneado. Haz una captura de la página y usa Leer texto de la imagen.')
+        result=f'[Primeras {min(30,len(pdf.pages))} de {len(pdf.pages)} páginas; sin OCR]\n'+'\n\n'.join(f'[Página {i}]\n'+(t if t.strip() else '[Sin texto extraíble en esta página]') for i,t in pages)
     elif ext=='.docx':
         check_zip(data);from docx import Document
         d=Document(f);result='\n'.join([p.text for p in d.paragraphs]+[' | '.join(c.text for c in r.cells) for t in d.tables for r in t.rows])
