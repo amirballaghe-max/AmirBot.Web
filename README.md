@@ -12,3 +12,6 @@ Asistente independiente inspirado en interfaces conversacionales. No es ChatGPT 
 - No hay equivalencia de capacidades o cuotas con ChatGPT Pro.
 ## Despliegue
 Inicio: `uvicorn app:app --host 0.0.0.0 --port $PORT`. Mantener GROQ_API_KEY privada en Render. ALLOW_SIGNUPS=1 habilita registro beta. ENABLE_WEB_SEARCH=1 y ENABLE_CODE_TOOL=1 habilitan herramientas; DAILY_LIMIT conserva el límite del servidor. IA99_PRO_SELFTEST=1 ejecuta un conjunto temporal de pruebas sintéticas en Render el 8 de diciembre de 2026; desactivarlo después de la verificación. ADMIN_EMAIL y ADMIN_PASSWORD opcionales. SEO: /robots.txt y /sitemap.xml. Nunca publicar credenciales.
+
+## Estudio, programación y emprendimiento
+IA99 incorpora una configuración original de respuestas adaptadas al nivel y objetivo del usuario (behavior.py), selección automática de modos, cuestionarios autocorregibles, tarjetas de estudio, fórmulas MathML sencillas, diagramas SVG integrados y copia de código. Los cuestionarios se corrigen localmente en el navegador; sus respuestas no se sincronizan. No reproduce instrucciones privadas ni modelos exclusivos de ChatGPT. La generación visual es vectorial, no fotográfica. IA99_PRO_SELFTEST=studio habilita las pruebas temporales de esta actualización el 8 de diciembre de 2026.
