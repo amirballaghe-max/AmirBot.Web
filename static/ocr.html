@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src blob: https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; img-src data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Lector OCR aislado</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" crossorigin="anonymous"></script></head><body>
+<script>
+let running=false;
+window.addEventListener('message',async e=>{
+ if(e.source!==parent||running||!e.data||e.data.type!=='ocr-start'||typeof e.data.nonce!=='string'||typeof e.data.image!=='string'||!/^data:image\/png;base64,/.test(e.data.image)||e.data.image.length>14000000)return;
+ running=true;let worker;const nonce=e.data.nonce;
+ try{
+  if(!window.Tesseract)throw Error('missing');
+  worker=await Tesseract.createWorker('spa+eng',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',cacheMethod:'none',workerBlobURL:true,langPath:'https://tessdata.projectnaptha.com/4.0.0_fast'});
+  const result=await worker.recognize(e.data.image);
+  parent.postMessage({type:'ocr-result',nonce,text:String(result.data.text||'').slice(0,16000)},'*');
+ }catch(err){parent.postMessage({type:'ocr-error',nonce},'*')}
+ finally{if(worker)await worker.terminate();running=false}
+});
+parent.postMessage({type:'ocr-ready'},'*');
+</script></body></html>
