@@ -1,9 +1,10 @@
 # IA99 Pro · Beta pública
 Asistente independiente inspirado en interfaces conversacionales. No es ChatGPT Pro.
 - Render Free y Groq con la clave existente del plan gratuito. Sin nuevos servicios ni contratación. Las cuotas se comparten con AmirBot-V2.
-- GPT-OSS 120B (automático, razonamiento y Pro de esfuerzo alto); GPT-OSS 20B (rápido); Qwen 3.8 27B (visión); Whisper Large V3 Turbo (transcripción de archivos de audio).
+- GPT-OSS 120B (automático, razonamiento y Pro de esfuerzo alto); GPT-OSS 20B (rápido); Qwen 3.8 27B (visión, si el proveedor autoriza el modelo); Whisper Large V3 Turbo (transcripción de archivos de audio).
 - Búsqueda web e investigación mediante browser_search; Python aislado en Groq mediante code_interpreter; ambos dependen de la disponibilidad y cuota del proveedor. IA99 no ejecuta código Python generado en su servidor.
 - Documentos PDF, DOCX, XLSX, PPTX, CSV y texto; exportaciones; estadísticas acotadas; gráficos SVG con datos introducidos; ilustraciones vectoriales generadas por el modelo con vista previa restringida.
+- Si el proveedor rechaza una imagen, IA99 devuelve solamente dimensiones, colores predominantes y luminosidad calculados localmente. No es reconocimiento de objetos ni OCR.
 - Captura de pantalla individual con permiso explícito del navegador; dictado y lectura en voz alta según navegador. No ofrece voz en tiempo real ni control remoto.
 - Vista previa HTML/CSS aislada sin JavaScript ni carga de recursos externos; descarga de HTML. Exportación .ics de eventos a calendario (sin ejecución ni notificaciones de fondo).
 - Historial, preferencias, memoria revisada por el usuario, proyectos y copias de seguridad locales. Cuentas SQLite de prueba sin correo verificado ni recuperación; pueden perderse al reiniciar Render Free. No usar información confidencial ni contraseñas reutilizadas. El historial local puede permanecer en el dispositivo.
