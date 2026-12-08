@@ -1,6 +1,7 @@
 import os, secrets, sqlite3, time, threading, re, hashlib, json
 from collections import defaultdict, deque
-from contextlib import contextmanager
+from contextlib import contextmanager, asynccontextmanager
+import asyncio, logging
 from pathlib import Path
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape as xml_escape
@@ -30,7 +31,57 @@ async def json_body(request):
         result=await request.json()
         return result if isinstance(result,dict) else {}
     except (ValueError,TypeError):return {}
-app=Starlette()
+async def deployment_smoke_test():
+    # Temporary verification for the explicitly authorized Groq activation.
+    # No customer data or credentials are logged or sent to the model.
+    if not os.getenv('RENDER') or not os.getenv('GROQ_API_KEY') or time.gmtime()[:3] != (2026,12,8):
+        return
+    log=logging.getLogger('uvicorn.error')
+    email='ia99-smoke-'+secrets.token_hex(8)+'@example.invalid'
+    password=secrets.token_urlsafe(24)
+    try:
+        import httpx
+        transport=httpx.ASGITransport(app=app,client=('127.0.0.1',49152))
+        async with httpx.AsyncClient(transport=transport,base_url='https://ia99.onrender.com',timeout=50) as client:
+            async def csrf():
+                page=await client.get('/')
+                page.raise_for_status()
+                match=re.search(r'const CFG=\{csrf:(".*?")',page.text)
+                if not match:raise RuntimeError('missing csrf')
+                return json.loads(match.group(1))
+            token=await csrf()
+            reg=await client.post('/api/account',json={'action':'register','email':email,'password':password},headers={'X-CSRF-Token':token})
+            if reg.status_code!=200:
+                log.warning('IA99 SMOKE: account test failed (HTTP %s)',reg.status_code)
+                return
+            token=await csrf()
+            response=await client.post('/api/chat',json={'mode':'auto','messages':[{'role':'user','content':'Responde únicamente con el número: ¿cuánto es 2 + 2?'}]},headers={'X-CSRF-Token':token})
+            if response.status_code!=200:
+                log.warning('IA99 SMOKE: chat failed (HTTP %s)',response.status_code)
+                return
+            events=[json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
+            answer=''.join(x.get('text','') for x in events).strip()
+            done=any(x.get('done') is True for x in events)
+            if done and re.search(r'\b4\b',answer) and not any('error' in x for x in events):
+                log.info('IA99 SMOKE: PASS — real Groq response to 2+2 was correct; authenticated chat and streaming completed.')
+            else:
+                log.warning('IA99 SMOKE: FAIL — answer incorrect or stream incomplete.')
+    except Exception as exc:
+        log.warning('IA99 SMOKE: test could not complete (%s)',type(exc).__name__)
+    finally:
+        try:
+            with db() as c:c.execute('DELETE FROM users WHERE name=?',(email,))
+        except Exception:log.warning('IA99 SMOKE: test account cleanup failed.')
+@asynccontextmanager
+async def lifespan(application):
+    task=asyncio.create_task(deployment_smoke_test())
+    try:yield
+    finally:
+        if not task.done():
+            task.cancel()
+            try:await task
+            except asyncio.CancelledError:pass
+app=Starlette(lifespan=lifespan)
 templates=Jinja2Templates(directory=str(ROOT/'templates'))
 app.mount('/static',StaticFiles(directory=str(ROOT/'static')),name='static')
 DB=os.getenv('DATABASE_PATH','ia99.db')
