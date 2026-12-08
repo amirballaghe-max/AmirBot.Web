@@ -85,7 +85,9 @@ async def deployment_smoke_test():
                 await check_chat('python-sandbox','python','Ejecuta Python para calcular 12345*6789. Devuelve el número sin separadores.',lambda a,e:'83810205' in re.sub(r'[.,\s]','',a) and any('Python' in x.get('tools',[]) for x in e))
             from PIL import Image
             img=io.BytesIO();Image.new('RGB',(64,64),(255,0,0)).save(img,format='PNG')
-            await check_chat('vision','auto','¿Cuál es el color predominante? Responde en español con una palabra.',lambda a,e:'rojo' in a.lower(),{'image':'data:image/png;base64,'+base64.b64encode(img.getvalue()).decode()})
+            test_image='data:image/png;base64,'+base64.b64encode(img.getvalue()).decode()
+            record('local-image-statistics','rojo (100%)' in image_basic(test_image))
+            await check_chat('image-response','auto','¿Cuál es el color predominante? Responde en español con una palabra.',lambda a,e:'rojo' in a.lower(),{'image':test_image})
             await check_chat('vector-generation','diagram','Crea un SVG sencillo con un círculo azul sobre fondo blanco, en un bloque de código.',lambda a,e:'<svg' in a and '<circle' in a)
             for fmt,signature in [('pdf',b'%PDF'),('docx',b'PK'),('xlsx',b'PK'),('pptx',b'PK'),('txt',b'IA99'),('md',b'IA99')]:
                 try:
@@ -100,6 +102,12 @@ async def deployment_smoke_test():
             record('csv-statistics',r.status_code==200 and 'media=15' in r.json().get('text',''))
             r=await api('/api/transcribe',files={'file':('test.txt',b'invalid')})
             record('audio-validation',r.status_code==400)
+            sample=ROOT/'tests'/'synthetic-hola-mundo.b64'
+            if sample.exists():
+                try:
+                    rr=await api('/api/transcribe',files={'file':('hola.mp3',base64.b64decode(sample.read_text().strip(),validate=True),'audio/mpeg')})
+                    record('audio-transcription',rr.status_code==200 and 'hola' in rr.json().get('text','').lower() and 'mundo' in rr.json().get('text','').lower(),'HTTP '+str(rr.status_code))
+                except Exception as e:record('audio-transcription',False,type(e).__name__)
             r=await api('/api/account',{'action':'logout'})
             token,_=await csrf()
             r=await api('/api/account',{'action':'login','email':email,'password':password})
@@ -292,6 +300,44 @@ async def transcribe(request):
         if not isinstance(result,str) or not result.strip():return fail('No se detectó voz.')
         return jsonify(text=result[:16000])
     except Exception:return fail('Error de transcripción.',502)
+def image_basic(data_url):
+    """Bounded local visual statistics, not semantic vision or OCR."""
+    import colorsys
+    from PIL import Image, ImageStat
+    raw=base64.b64decode(data_url.split(',',1)[1],validate=True)
+    with Image.open(io.BytesIO(raw)) as im:
+        w,h=im.size
+        if w<1 or h<1 or w*h>10_000_000:raise ValueError('Imagen demasiado grande.')
+        fmt=im.format or 'desconocido'
+        im.thumbnail((64,64))
+        rgba=im.convert('RGBA')
+        rgb=Image.new('RGB',rgba.size,'white');rgb.paste(rgba,mask=rgba.getchannel('A'))
+        def color(p):
+            hue,sat,val=colorsys.rgb_to_hsv(*(v/255 for v in p))
+            if val<.18:return 'negro'
+            if sat<.13:return 'blanco' if val>.87 else 'gris'
+            d=hue*360
+            if d<15 or d>=345:return 'rojo'
+            if d<45:return 'naranja'
+            if d<70:return 'amarillo'
+            if d<165:return 'verde'
+            if d<200:return 'cian'
+            if d<260:return 'azul'
+            if d<305:return 'violeta'
+            return 'magenta'
+        counts=defaultdict(int)
+        for pixel in rgb.getdata():counts[color(pixel)]+=1
+        total=sum(counts.values());top=sorted(counts.items(),key=lambda x:-x[1])[:3]
+        brightness=ImageStat.Stat(rgb.convert('L')).mean[0]/255*100
+        return f'Formato: {fmt}. Tamaño: {w} × {h} píxeles.\nColores predominantes: '+', '.join(f'{name} ({n/total:.0%})' for name,n in top)+f'.\nLuminosidad media: {brightness:.0f}%.'
+def basic_image_response(data_url):
+    try:
+        answer='**Análisis básico de imagen**\n\nLa visión avanzada del proveedor no está disponible en este momento. Estos datos se han calculado localmente; no puedo identificar objetos, leer texto ni interpretar la escena.\n\n'+image_basic(data_url)
+    except Exception:return fail('No se pudo analizar la imagen. Usa PNG, JPG o WebP de hasta 10 megapíxeles.')
+    def result():
+        for event in ({'text':answer},{'tools':['Análisis local de imagen'],'sources':[]},{'done':True}):
+            yield 'data: '+json.dumps(event)+'\n\n'
+    return StreamingResponse(result(),media_type='text/event-stream',headers={'X-Accel-Buffering':'no'})
 @app.route('/api/chat',methods=['POST'])
 async def chat(request):
     if not authenticated(request):return fail('Inicia sesión con tu correo para utilizar IA99.',401)
@@ -337,13 +383,19 @@ async def chat(request):
         payload['messages'][-1]['content']=[{'type':'text','text':messages[-1]['content']},{'type':'image_url','image_url':{'url':image}}]
     try:
         res=await run_in_threadpool(requests.post,'https://api.groq.com/openai/v1/chat/completions',headers={'Authorization':'Bearer '+key},json=payload,timeout=(10,90 if not payload['stream'] else 45),stream=True)
+        if image and not res.ok:
+            status=res.status_code;res.close()
+            logging.getLogger('uvicorn.error').warning('IA99 vision unavailable (HTTP %s); using local image statistics',status)
+            return await run_in_threadpool(basic_image_response,image)
         if res.status_code==429:res.close();return fail('La cuota de IA se ha agotado temporalmente.',429)
         if res.status_code in (401,403):res.close();return fail('El proveedor ha rechazado las credenciales o los permisos. El propietario debe revisar la clave y la organización de Groq.',503)
         if not res.ok:
             status=res.status_code;res.close()
             logging.getLogger('uvicorn.error').warning('IA99 provider rejected mode %s (HTTP %s)',mode,status)
             return fail('El proveedor no ha aceptado esta solicitud. Prueba el modo Rápido o reduce el tamaño del mensaje.',502)
-    except requests.RequestException:return fail('No se pudo conectar con la IA.',502)
+    except requests.RequestException:
+        if image:return await run_in_threadpool(basic_image_response,image)
+        return fail('No se pudo conectar con la IA.',502)
     def events():
         emitted=False
         try:
