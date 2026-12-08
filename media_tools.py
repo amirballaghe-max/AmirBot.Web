@@ -99,7 +99,7 @@ def slide_image(title,scene,i,total):
     for line in wrapped(d,scene['heading'],f,332,3):
         d.text((44,y),line,font=f,fill=bg);y+=31
     y+=12;f=font(18)
-    for line in wrapped(d,scene['text'],f,332,7):
+    for line in wrapped(d,scene['text'],f,332,max(1,(293-y)//24)):
         d.text((44,y),line,font=f,fill='#334155');y+=24
     draw_icon(d,scene['icon'],accent)
     d.text((28,322),f'ESCENA {i+1} / {total}',font=font(13),fill=fg)
