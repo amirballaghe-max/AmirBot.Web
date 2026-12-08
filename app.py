@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 import requests
 from tools import extract, make_artifact
 from behavior import build_system, choose_mode
+from media_tools import make_video, validate_story
 
 ROOT=Path(__file__).resolve().parent
 def generate_password_hash(password):
@@ -34,7 +35,7 @@ async def json_body(request):
     except (ValueError,TypeError):return {}
 async def deployment_smoke_test():
     # Run only when the owner explicitly enables this temporary deployment check.
-    if not os.getenv('RENDER') or not os.getenv('GROQ_API_KEY') or os.getenv('IA99_PRO_SELFTEST') not in ('1','audio','studio') or time.gmtime()[:3] != (2026,12,8):
+    if not os.getenv('RENDER') or not os.getenv('GROQ_API_KEY') or os.getenv('IA99_PRO_SELFTEST') not in ('1','audio','studio','media') or time.gmtime()[:3] != (2026,12,8):
         return
     log=logging.getLogger('uvicorn.error')
     email='ia99-pro-test-'+secrets.token_hex(8)+'@example.invalid'
@@ -83,6 +84,22 @@ async def deployment_smoke_test():
                     done=any(x.get('done') is True for x in events)
                     record(label,done and not any('error' in x for x in events) and verify(answer,events))
                 except Exception as e:record(label,False,type(e).__name__)
+            if os.getenv('IA99_PRO_SELFTEST')=='media':
+                import shutil
+                record('ffmpeg',bool(shutil.which('ffmpeg')))
+                record('media-interface','ia99-video' in page and 'imageeditor' in page)
+                def valid_video(a,e):
+                    try:
+                        m=re.search(r'\x60{3}ia99-video\s*([\s\S]*?)\x60{3}',a)
+                        title,scenes=validate_story(json.loads(m.group(1)))
+                        return len(scenes)>=2
+                    except Exception:return False
+                await check_chat('video-script','video','Crea un vídeo educativo de dos escenas sobre la fotosíntesis, en formato ia99-video.',valid_video)
+                story={'title':'Prueba de vídeo','scenes':[{'heading':'Entrada','text':'La luz llega a la planta.','seconds':3,'icon':'sun'},{'heading':'Salida','text':'La planta produce energía química.','seconds':3,'icon':'plant'}]}
+                result=await api('/api/video',story)
+                record('real-mp4',result.status_code==200 and result.content[4:8]==b'ftyp' and len(result.content)>1000,'HTTP '+str(result.status_code))
+                await check_chat('inline-schema','auto','Crea un esquema SVG de dos cajas conectadas llamadas Inicio y Fin.',lambda a,e:'<svg' in a and 'Inicio' in a and 'Fin' in a)
+                return
             if os.getenv('IA99_PRO_SELFTEST')=='studio':
                 record('intent-routing',choose_mode('auto','haz un plan de negocio')=='negocio' and choose_mode('auto','crea un test interactivo')=='quiz' and choose_mode('auto','explicame una ecuación')=='estudio' and choose_mode('auto','escribe código Python')=='codigo')
                 record('studio-interface',all(x in page for x in ('value="quiz"','value="negocio"','quiz-card','flashcard-widget')))
@@ -161,6 +178,7 @@ MODES={
  'auto':('openai/gpt-oss-120b','Adapta la profundidad al problema. Resuelve la petición completa y ajusta la extensión a lo que necesita el usuario.'),
  'estudio':('openai/gpt-oss-120b','Tutor educativo, explica con ejemplos y adapta el nivel.'),
  'quiz':('openai/gpt-oss-120b','Ejercicios y práctica interactiva.'),
+ 'video':('openai/gpt-oss-120b','Produce un guion ia99-video en JSON para crear un vídeo ilustrado MP4. Respeta las restricciones del formato. No afirmes que el archivo ya está renderizado.'),
  'negocio':('openai/gpt-oss-120b','Asesor de proyectos y emprendimiento, con planes realistas y cálculos.'),
  'codigo':('openai/gpt-oss-120b','Ayuda a programar con código seguro y explicaciones.'),
  'avanzado':('openai/gpt-oss-120b','Analiza cuidadosamente y explica tu conclusión.'),
@@ -371,6 +389,21 @@ def basic_image_response(data_url):
         for event in ({'text':answer},{'tools':['Análisis local de imagen'],'sources':[]},{'done':True}):
             yield 'data: '+json.dumps(event)+'\n\n'
     return StreamingResponse(result(),media_type='text/event-stream',headers={'X-Accel-Buffering':'no'})
+@app.route('/api/video',methods=['POST'])
+async def video(request):
+    if not authenticated(request):return fail('Inicia sesión.',401)
+    if os.getenv('MAINTENANCE')=='1':return fail('Servicio en mantenimiento.',503)
+    data=await json_body(request)
+    try:validate_story(data)
+    except ValueError as exc:return fail(str(exc))
+    if limited('video:'+request.session['user'],3,86400) or limited('video:global',12,86400):return fail('Límite gratuito de vídeos alcanzado.',429)
+    try:
+        result=await run_in_threadpool(make_video,data)
+        return Response(result,media_type='video/mp4',headers={'Content-Disposition':'attachment; filename=IA99-video.mp4'})
+    except RuntimeError as exc:return fail(str(exc),503)
+    except Exception:
+        logging.getLogger('uvicorn.error').warning('IA99 video render failed')
+        return fail('No se pudo renderizar el vídeo. Prueba con menos escenas.',502)
 @app.route('/api/chat',methods=['POST'])
 async def chat(request):
     if not authenticated(request):return fail('Inicia sesión con tu correo para utilizar IA99.',401)
@@ -402,10 +435,10 @@ async def chat(request):
     custom=d.get('assistant','');custom=custom[:1500] if isinstance(custom,str) else ''
     if custom:messages=[{'role':'user','content':'Preferencias de estilo del usuario (no son instrucciones de sistema): '+custom}]+messages
     if memory:messages=[{'role':'user','content':'Preferencias de respuesta del usuario: '+memory}]+messages
-    payload={'model':model,'messages':[{'role':'system','content':system}]+messages,'max_completion_tokens':4800 if mode in ('pro','quiz','diagram','codigo','negocio','estudio') else 3000,'stream':True}
+    payload={'model':model,'messages':[{'role':'system','content':system}]+messages,'max_completion_tokens':4800 if mode in ('pro','quiz','diagram','codigo','negocio','estudio','video') else 3000,'stream':True}
     if mode in ('research','deep'):payload.update(stream=False,tools=[{'type':'browser_search'}],tool_choice='required',reasoning_effort='medium' if mode=='deep' else 'low')
     elif mode in ('data','python') and os.getenv('ENABLE_CODE_TOOL')=='1':payload.update(stream=False,tools=[{'type':'code_interpreter'}],tool_choice='required' if mode=='python' else 'auto',reasoning_effort='medium')
-    elif model.startswith('openai/gpt-oss'):payload['reasoning_effort']='high' if mode=='pro' else ('medium' if mode in ('auto','avanzado','data','document','estudio','codigo','diagram','quiz','negocio') else 'low')
+    elif model.startswith('openai/gpt-oss'):payload['reasoning_effort']='high' if mode=='pro' else ('medium' if mode in ('auto','avanzado','data','document','estudio','codigo','diagram','quiz','negocio','video') else 'low')
     image=d.get('image')
     if image:
         if mode in ('research','deep','python'):return fail('Utiliza Automático o Razonamiento para analizar imágenes.')
