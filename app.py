@@ -32,46 +32,87 @@ async def json_body(request):
         return result if isinstance(result,dict) else {}
     except (ValueError,TypeError):return {}
 async def deployment_smoke_test():
-    # Temporary verification for the explicitly authorized Groq activation.
-    # No customer data or credentials are logged or sent to the model.
-    if not os.getenv('RENDER') or not os.getenv('GROQ_API_KEY') or time.gmtime()[:3] != (2026,12,8):
+    # Run only when the owner explicitly enables this temporary deployment check.
+    if not os.getenv('RENDER') or not os.getenv('GROQ_API_KEY') or os.getenv('IA99_PRO_SELFTEST')!='1' or time.gmtime()[:3] != (2026,12,8):
         return
     log=logging.getLogger('uvicorn.error')
-    email='ia99-smoke-'+secrets.token_hex(8)+'@example.invalid'
+    email='ia99-pro-test-'+secrets.token_hex(8)+'@example.invalid'
     password=secrets.token_urlsafe(24)
+    checks=[]
+    def record(label,ok,detail=''):
+        checks.append(bool(ok))
+        log.info('IA99 PRO CHECK: %s %s %s','PASS' if ok else 'FAIL',label,detail)
     try:
         import httpx
-        transport=httpx.ASGITransport(app=app,client=('127.0.0.1',49152))
-        async with httpx.AsyncClient(transport=transport,base_url='https://ia99.onrender.com',timeout=50) as client:
+        transport=httpx.ASGITransport(app=app,client=('127.0.0.1',49153))
+        async with httpx.AsyncClient(transport=transport,base_url='https://ia99.onrender.com',timeout=120) as client:
             async def csrf():
                 page=await client.get('/')
                 page.raise_for_status()
                 match=re.search(r'const CFG=\{csrf:(".*?")',page.text)
                 if not match:raise RuntimeError('missing csrf')
-                return json.loads(match.group(1))
-            token=await csrf()
+                return json.loads(match.group(1)),page.text
+            token,page=await csrf()
+            record('public-page', 'IA99' in page and 'lang="es"' in page and "||'light'" in page)
+            bad=await client.post('/api/chat',json={'messages':[]})
+            record('csrf-protection',bad.status_code==403)
+            unauth=await client.post('/api/chat',json={'messages':[]},headers={'X-CSRF-Token':token})
+            record('authentication-required',unauth.status_code==401)
             reg=await client.post('/api/account',json={'action':'register','email':email,'password':password},headers={'X-CSRF-Token':token})
-            if reg.status_code!=200:
-                log.warning('IA99 SMOKE: account test failed (HTTP %s)',reg.status_code)
-                return
-            token=await csrf()
-            response=await client.post('/api/chat',json={'mode':'auto','messages':[{'role':'user','content':'Responde únicamente con el número: ¿cuánto es 2 + 2?'}]},headers={'X-CSRF-Token':token})
-            if response.status_code!=200:
-                log.warning('IA99 SMOKE: chat failed (HTTP %s)',response.status_code)
-                return
-            events=[json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
-            answer=''.join(x.get('text','') for x in events).strip()
-            done=any(x.get('done') is True for x in events)
-            if done and re.search(r'\b4\b',answer) and not any('error' in x for x in events):
-                log.info('IA99 SMOKE: PASS — real Groq response to 2+2 was correct; authenticated chat and streaming completed.')
-            else:
-                log.warning('IA99 SMOKE: FAIL — answer incorrect or stream incomplete.')
+            record('register',reg.status_code==200,'HTTP '+str(reg.status_code))
+            if reg.status_code!=200:return
+            token,page=await csrf()
+            record('pro-interface',all(x in page for x in ('IA99 Pro','toolbox','chartbox','previewbox','taskbox','audiofile')))
+            async def api(path,data=None,files=None):
+                args={'headers':{'X-CSRF-Token':token}}
+                if files is not None:args['files']=files
+                else:args['json']=data
+                return await client.post(path,**args)
+            async def check_chat(label,mode,question,verify,extra=None):
+                try:
+                    r=await api('/api/chat',{'mode':mode,'messages':[{'role':'user','content':question}],**(extra or {})})
+                    if r.status_code!=200:record(label,False,'HTTP '+str(r.status_code));return
+                    events=[json.loads(line[6:]) for line in r.text.splitlines() if line.startswith('data: ')]
+                    answer=''.join(x.get('text','') for x in events)
+                    done=any(x.get('done') is True for x in events)
+                    record(label,done and not any('error' in x for x in events) and verify(answer,events))
+                except Exception as e:record(label,False,type(e).__name__)
+            await check_chat('chat-auto','auto','Responde únicamente con el número: ¿cuánto es 2 + 2?',lambda a,e:bool(re.search(r'\b4\b',a)))
+            await check_chat('reasoning-pro','pro','Responde únicamente con el número: ¿cuánto es 6 por 7?',lambda a,e:bool(re.search(r'\b42\b',a)))
+            if os.getenv('ENABLE_WEB_SEARCH')=='1':
+                await check_chat('browser-search','research','Busca en Internet la página oficial de Python (python.org) y devuelve su enlace y el nombre del lenguaje.',lambda a,e:'python' in a.lower() and any('Búsqueda web' in x.get('tools',[]) for x in e))
+            if os.getenv('ENABLE_CODE_TOOL')=='1':
+                await check_chat('python-sandbox','python','Ejecuta Python para calcular 12345*6789. Devuelve el número sin separadores.',lambda a,e:'83810205' in re.sub(r'[.,\s]','',a) and any('Python' in x.get('tools',[]) for x in e))
+            from PIL import Image
+            img=io.BytesIO();Image.new('RGB',(64,64),(255,0,0)).save(img,format='PNG')
+            await check_chat('vision','auto','¿Cuál es el color predominante? Responde en español con una palabra.',lambda a,e:'rojo' in a.lower(),{'image':'data:image/png;base64,'+base64.b64encode(img.getvalue()).decode()})
+            for fmt,signature in [('pdf',b'%PDF'),('docx',b'PK'),('xlsx',b'PK'),('pptx',b'PK'),('txt',b'IA99'),('md',b'IA99')]:
+                try:
+                    r=await api('/api/export',{'format':fmt,'title':'Prueba IA99','text':'IA99 prueba\n\n# Datos\nValor de prueba: 42'})
+                    ok=r.status_code==200 and r.content.startswith(signature)
+                    record('export-'+fmt,ok,'HTTP '+str(r.status_code))
+                    if ok and fmt in ('pdf','docx','xlsx','pptx'):
+                        rr=await api('/api/file',files={'file':('prueba.'+fmt,r.content)})
+                        record('read-'+fmt,rr.status_code==200 and 'IA99' in rr.json().get('text',''))
+                except Exception as e:record('file-'+fmt,False,type(e).__name__)
+            r=await api('/api/file',files={'file':('test.csv',b'Item,Valor\nA,10\nB,20\n')})
+            record('csv-statistics',r.status_code==200 and 'media=15' in r.json().get('text',''))
+            r=await api('/api/transcribe',files={'file':('test.txt',b'invalid')})
+            record('audio-validation',r.status_code==400)
+            r=await api('/api/account',{'action':'logout'})
+            token,_=await csrf()
+            r=await api('/api/account',{'action':'login','email':email,'password':password})
+            record('login',r.status_code==200)
+            token,_=await csrf()
+            r=await api('/api/account',{'action':'delete_account','password':password})
+            record('delete-test-account',r.status_code==200)
     except Exception as exc:
-        log.warning('IA99 SMOKE: test could not complete (%s)',type(exc).__name__)
+        record('suite',False,type(exc).__name__)
     finally:
         try:
             with db() as c:c.execute('DELETE FROM users WHERE name=?',(email,))
-        except Exception:log.warning('IA99 SMOKE: test account cleanup failed.')
+        except Exception:log.warning('IA99 PRO CHECK: test account cleanup failed.')
+        log.info('IA99 PRO CHECK: SUMMARY %s/%s passed',sum(checks),len(checks))
 @asynccontextmanager
 async def lifespan(application):
     task=asyncio.create_task(deployment_smoke_test())
