@@ -33,7 +33,7 @@ async def json_body(request):
     except (ValueError,TypeError):return {}
 async def deployment_smoke_test():
     # Run only when the owner explicitly enables this temporary deployment check.
-    if not os.getenv('RENDER') or not os.getenv('GROQ_API_KEY') or os.getenv('IA99_PRO_SELFTEST')!='1' or time.gmtime()[:3] != (2026,12,8):
+    if not os.getenv('RENDER') or not os.getenv('GROQ_API_KEY') or os.getenv('IA99_PRO_SELFTEST') not in ('1','audio') or time.gmtime()[:3] != (2026,12,8):
         return
     log=logging.getLogger('uvicorn.error')
     email='ia99-pro-test-'+secrets.token_hex(8)+'@example.invalid'
@@ -68,6 +68,11 @@ async def deployment_smoke_test():
                 if files is not None:args['files']=files
                 else:args['json']=data
                 return await client.post(path,**args)
+            if os.getenv('IA99_PRO_SELFTEST')=='audio':
+                sample=ROOT/'tests'/'synthetic-hola-mundo.b64'
+                rr=await api('/api/transcribe',files={'file':('hola.mp3',base64.b64decode(sample.read_text().strip(),validate=True),'audio/mpeg')})
+                record('audio-transcription',rr.status_code==200 and 'hola' in rr.json().get('text','').lower() and 'mundo' in rr.json().get('text','').lower(),'HTTP '+str(rr.status_code))
+                return
             async def check_chat(label,mode,question,verify,extra=None):
                 try:
                     r=await api('/api/chat',{'mode':mode,'messages':[{'role':'user','content':question}],**(extra or {})})
@@ -291,12 +296,22 @@ async def transcribe(request):
     if ext not in ('.wav','.mp3','.m4a','.ogg','.webm','.flac','.mp4') or not 1<=len(data)<=5_000_000:return fail('Audio no válido. Máximo 5 MB.')
     try:
         def send_audio():
-            with requests.post('https://api.groq.com/openai/v1/audio/transcriptions',headers={'Authorization':'Bearer '+key},files={'file':('audio'+ext,data)},data={'model':'whisper-large-v3-turbo','response_format':'json'},timeout=(10,60)) as response:
-                if response.status_code==429:return None,429
-                if not response.ok:return None,502
-                return response.json().get('text',''),200
+            mime={'.wav':'audio/wav','.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg','.webm':'audio/webm','.flac':'audio/flac','.mp4':'video/mp4'}.get(ext,'application/octet-stream')
+            logger=logging.getLogger('uvicorn.error')
+            last=502
+            for model in ('whisper-large-v3-turbo','whisper-large-v3'):
+                with requests.post('https://api.groq.com/openai/v1/audio/transcriptions',headers={'Authorization':'Bearer '+key},files={'file':('audio'+ext,data,mime)},data={'model':model,'response_format':'json'},timeout=(10,60)) as response:
+                    if response.ok:return response.json().get('text',''),200
+                    last=response.status_code
+                    logger.warning('IA99 audio model %s unavailable (HTTP %s)',model,last)
+                    if last not in (400,403,404,422):break
+            if last in (401,403,404):return None,503
+            if last in (400,422):return None,400
+            return None,429 if last==429 else 502
         result,status=await run_in_threadpool(send_audio)
-        if status!=200:return fail('No se pudo transcribir el audio o se agotó la cuota.',status)
+        if status==503:return fail('La transcripción de archivos no está autorizada para esta clave de Groq. Puedes usar el dictado del navegador sin esa API.',503)
+        if status==400:return fail('Groq no admite este archivo. Prueba con un MP3 o WAV con voz clara.',400)
+        if status!=200:return fail('No se pudo transcribir el audio o se agotó la cuota. Prueba el dictado del navegador.',status)
         if not isinstance(result,str) or not result.strip():return fail('No se detectó voz.')
         return jsonify(text=result[:16000])
     except Exception:return fail('Error de transcripción.',502)
