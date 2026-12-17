@@ -1,6 +1,6 @@
 # GameHub Cloud
 
-Biblioteca de juegos de navegador y videojuegos en la nube, en español. Incluye catorce fichas con carátulas, búsqueda por nombre, género o proveedor, filtros, orden alfabético y favoritos locales. La aplicación está construida con React, Next.js y TypeScript. Las rutas de diagnóstico se ejecutan en Node.js.
+107 juegos integrados que se ejecutan en el navegador. El catálogo incluye Skyline Sprint, Serpiente, Orbit Rush, Buscaminas, Ajedrez, Neon Breaker, Sudoku y 100 minijuegos de ABA Games. React, TypeScript y Next.js sirven la interfaz y el contenido local. El diagnóstico de red se ejecuta en Node.js.
 
 ## Probar en tu equipo
 
@@ -34,30 +34,28 @@ Next.js escucha en todas las interfaces y lee el puerto de la variable `PORT`. E
 5. Introduce `npm ci --include=dev && npm run build` en **Build Command** y `npm start` en **Start Command**. El campo `engines.node` de package.json selecciona Node 24.
 6. En las opciones avanzadas, configura **Health Check Path** con `/api/probe`. El proyecto funciona sin claves de API, base de datos ni disco persistente.
 7. Pulsa **Deploy Web Service** y sigue los registros hasta el estado **Live**. Abre la dirección HTTPS asignada por Render. Visita `/api/probe` en esa misma dirección y verifica que devuelve `ok`.
-8. Prueba **HTML5 → Neon Breaker**, un favorito y la pestaña **Conexión**. Para actualizar, sube los cambios a la rama del servicio. Con GitHub vinculado y el despliegue automático activo, Render publicará ese commit. Para un origen público por URL, usa **Manual Deploy → Deploy latest commit**.
+8. Prueba **Jugar ahora**, **Neon Breaker**, un favorito y la pestaña **Conexión**. Para actualizar, sube los cambios a la rama del servicio. Con GitHub vinculado y el despliegue automático activo, Render publicará ese commit. Para un origen público por URL, usa **Manual Deploy → Deploy latest commit**.
 
 El plan gratuito puede entrar en reposo tras 15 minutos sin tráfico. El primer acceso puede tardar alrededor de un minuto en reactivarlo. El ancho de banda y los minutos de compilación dependen de la cuota del espacio. Comprueba los límites en el panel antes de ampliar el uso. [Condiciones del plan gratuito](https://render.com/docs/free)
 
 ## Jugar y guardar favoritos
 
-- **Xbox Cloud Gaming y GeForce NOW** abren la ficha del juego en el proveedor. En GeForce NOW, selecciona la tienda donde tengas la licencia si procede.
-- **Poki y CrazyGames** abren el juego en su sitio oficial. **Roblox** abre la experiencia oficial Brookhaven RP. Roblox puede solicitar la aplicación instalada en el dispositivo.
-- **Fortnite** está disponible desde la biblioteca y el carrusel. Abre Xbox Cloud Gaming con tu cuenta de Microsoft o usa el acceso oficial a GeForce NOW desde la ficha. Cada conexión requiere que la red, la cuenta y la región permitan ese servicio.
-- **Jugar aquí** filtra los juegos integrados. Abre la web HTTPS en línea una vez y espera a que se indique **Disponibles sin conexión**. El navegador guarda los archivos públicos necesarios mediante un service worker. Si pierdes la conexión, vuelve a la dirección inicial en el mismo navegador y elige uno de estos juegos. Borrar los datos del sitio o perder la caché requiere una nueva visita en línea. El modo sin conexión se activa en la compilación de producción.
-- **Orbit Rush** es un juego HTML5 de carreras. Cambia de carril con las flechas, el dedo, el ratón o el mando para evitar barreras y recoger aros. El récord se guarda en el navegador.
-- **Neon Breaker** es un juego HTML5 de habilidad. Mueve la pala con las flechas, A/D, ratón, dedo, cruceta o joystick. Pulsa espacio o A en un mando estándar para empezar, pausar o continuar. Rompe los cuarenta bloques antes de perder tres vidas.
-- El corazón de cada ficha se guarda en localStorage de ese navegador. La tecla **/** enfoca el buscador. El icono de expansión de la cabecera activa la pantalla completa cuando el navegador la permite.
-- Los proveedores gestionan la autenticación, las licencias, las regiones, las colas, los anuncios propios y la calidad de sus transmisiones. GameHub no solicita contraseñas externas ni añade publicidad.
+- Pulsa **Jugar ahora** o selecciona una carátula. Usa el corazón para guardar favoritos en el navegador. La tecla **/** enfoca el buscador. El filtro por género y el buscador afectan a la selección aleatoria. El orden **Recientes** muestra primero hasta ocho títulos abiertos en este dispositivo.
+- **Skyline Sprint** se controla con las flechas, gestos en la pista, botones de pantalla o un mando estándar. Salta las vallas bajas, agáchate debajo de los pórticos y cambia de carril para evitar los vagones.
+- **Serpiente** utiliza botones y flechas. **Buscaminas** tiene un selector para destapar o marcar y admite clic derecho para colocar banderas. **Sudoku** admite los números del tablero y el teclado. **Ajedrez** permite partidas entre dos personas en el mismo dispositivo.
+- **Neon Breaker** admite ratón, pantalla táctil, teclado y mando. Mueve la pala para destruir los cuarenta bloques. **Orbit Rush** utiliza los mismos dispositivos para cambiar de carril y recoger aros.
+- Los 100 minijuegos de ABA Games muestran instrucciones de control en español. Toca o pulsa dentro del juego para comenzar. Las pantallas originales pueden incluir mensajes breves en inglés. Cada juego tiene su propia lógica y se ejecuta en un marco de la misma web. Los controles varían según el título.
+- Usa el botón de ampliar para entrar o salir de pantalla completa en navegadores compatibles.
 
-## Interpretar los diagnósticos
+## Guardado sin conexión
 
-La cabecera prueba la conexión con GameHub al cargar la página, volver a la pestaña, cambiar la conexión o transcurrir un minuto con la página visible. Las fichas comprueban si el navegador puede alcanzar el portal. Desde **Conexión**, la prueba se ejecuta al entrar y se puede repetir manualmente.
+Abre la web en línea en HTTPS o localhost con la compilación de producción. En **Conexión**, espera a que **Juegos sin conexión** confirme que los archivos están guardados. Abre la misma dirección en el mismo navegador para jugar sin internet. Si borras el almacenamiento del sitio o el navegador libera la caché, tendrás que volver a cargar la página en línea. El modo privado puede limitar la persistencia.
 
-- **Latencia** muestra la mediana de tres viajes de ida y vuelta por HTTPS hasta GameHub tras una petición de calentamiento. Incluye el tiempo de respuesta del servidor.
-- **Descarga estimada** mide una transferencia de 256 KiB no compresibles, sin caché. Los resultados incluyen la latencia HTTP y pueden diferir de una prueba sostenida o de las mediciones del proveedor de juego.
-- **Disponibilidad** combina una solicitud del backend a una lista fija de portales con una petición del navegador sin credenciales. El backend reutiliza su comprobación durante dos minutos. Una respuesta opaca del navegador solo indica que hubo respuesta. Las protecciones del sitio, el aislamiento de origen y los permisos de red pueden producir **Sin confirmar**.
-- Ante un fallo, abre la plataforma oficial, consulta su estado y comprueba los permisos con quien administra la red. Una prueba web no puede identificar con certeza la causa de cada restricción. Un portal accesible tampoco garantiza que haya una sesión de juego disponible.
-- La detección de mando utiliza la Gamepad API. Conecta el mando y pulsa uno de sus botones para que el navegador lo exponga.
+La aplicación descarga las carátulas, los motores y los juegos desde su propio dominio. Los favoritos, los títulos recientes y los récords locales se guardan en localStorage. Cuando se publiquen cambios a archivos con nombre fijo en public/arcade o public/art, actualiza el nombre de caché en public/sw.js y limpia la versión anterior después de guardar la nueva.
+
+## Diagnóstico
+
+La latencia es la mediana de tres viajes de ida y vuelta hasta GameHub tras una petición inicial de calentamiento. La descarga estimada mide 256 KiB de datos no compresibles desde el servidor. La cabecera comprueba la conexión al cargar, al cambiar de red y una vez por minuto con la pestaña visible. Pulsa un botón del mando para activar su detección en navegadores compatibles.
 
 ## Servidores remotos autorizados
 
@@ -69,7 +67,7 @@ En **Conexión → Servidores autorizados → Añadir**, asigna un nombre y una 
 
 El endpoint debe admitir POST con application/sdp, devolver la respuesta SDP y permitir CORS para el origen HTTPS de GameHub. Para liberar la sesión explícitamente, debe exponer la cabecera Location, devolver una URL de sesión del mismo origen que el endpoint y permitir DELETE. La conexión se inicia al pulsar **Ver vídeo**. El reproductor arranca silenciado y dispone de controles de volumen. El modo WHEP se limita a la recepción multimedia. Para una partida interactiva remota, elige el cliente web de tu servidor. Los endpoints que requieren cabeceras Bearer personalizadas, TURN autenticado del lado del cliente o intercambio ICE posterior a la oferta necesitan integración adicional.
 
-El receptor consulta las estadísticas WebRTC durante la reproducción y ajusta jitterBufferTarget cuando está disponible. Con más pérdida o variación de retardo, aumenta el búfer para reducir cortes. En navegadores sin esa API se utiliza el ajuste nativo. Las transmisiones de Xbox y NVIDIA se ajustan desde su reproductor oficial.
+El receptor consulta las estadísticas WebRTC durante la reproducción y ajusta jitterBufferTarget cuando está disponible. Con más pérdida o variación de retardo, aumenta el búfer para reducir cortes. En navegadores sin esa API se utiliza el ajuste nativo.
 
 ## Archivos principales
 
@@ -79,11 +77,14 @@ El receptor consulta las estadísticas WebRTC durante la reproducción y ajusta 
 | components/Hub.tsx | Catálogo, carrusel, filtros, favoritos y fichas |
 | components/Connection.tsx | Pruebas desde el navegador y estado de los servicios |
 | components/Remote.tsx | Configuración local de servidores y recepción WHEP |
-| components/Arcade.tsx, components/Orbit.tsx | Juegos Canvas y controles |
+| components/Arcade.tsx, components/Orbit.tsx, components/Skyline.tsx | Juegos Canvas y controles |
+| components/Classics.tsx | Serpiente, Sudoku, Buscaminas y Ajedrez |
 | public/sw.js | Acceso sin conexión a los juegos propios |
-| lib/catalog.ts | Proveedores permitidos, juegos y enlaces oficiales |
+| lib/catalog.ts | Catálogo de juegos integrados |
 | app/api/probe/route.ts | Salud, latencia y descarga de prueba |
-| app/api/services/route.ts | Comprobación de los portales desde Node.js |
-| public/art, public/brands | Carátulas y marcas del catálogo |
+| lib/mini.json, public/arcade | Fichas y motores de los 100 minijuegos |
+| public/art | Ilustraciones y capturas del catálogo |
 
-Las carátulas comerciales proceden del catálogo de Steam, Microsoft y de las fichas oficiales de Poki, CrazyGames y Roblox. Los títulos, marcas y gráficos comerciales pertenecen a sus titulares. Las carátulas de Neon Breaker y Orbit Rush proceden de los juegos incluidos. Los iconos de plataformas disponibles en Simple Icons y los iconos de interfaz de Lucide se distribuyen con sus respectivas licencias. Las fuentes Barlow y Barlow Condensed se sirven desde las dependencias de Fontsource.
+## Créditos
+
+Los 100 minijuegos están adaptados de [crisp-game-lib-games](https://github.com/abagames/crisp-game-lib-games/tree/cfb39d2f988feb5918eb83697145b5a35adabf58) de ABA Games bajo licencia MIT. Se agrupan en public/arcade/games.js con una función por título. El reproductor utiliza crisp-game-lib 1.0.2 con Canvas y efectos de sonido locales. Las capturas proceden de partidas de estos juegos. Las ilustraciones de las siete primeras carátulas se generaron para GameHub. Las reglas del ajedrez utilizan chess.js. Los avisos de licencia se incluyen en public/arcade y se enlazan desde public/credits.html.

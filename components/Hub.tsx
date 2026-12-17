@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
   ArrowDownWideNarrow,
-  ArrowRight,
+  RotateCcw,
   ArrowUpRight,
   ChevronDown,
   ChevronLeft,
@@ -13,7 +13,7 @@ import {
   Gamepad2,
   Grid2X2,
   Heart,
-  Layers3,
+  Shuffle,
   Maximize2,
   Minimize2,
   Play,
@@ -22,20 +22,15 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import {
-  games,
-  Game,
-  Platform,
-  platforms,
-  platformFor,
-  art,
-} from "../lib/catalog";
-import { Mark, Brand } from "./Brand";
+import { games, Game, genres, art } from "../lib/catalog";
+import { Mark } from "./Brand";
+import Skyline from "./Skyline";
+import Classics from "./Classics";
 import Connection from "./Connection";
 import Arcade from "./Arcade";
 import Orbit from "./Orbit";
 type View = "explorar" | "favoritos" | "conexion";
-const featured = ["forza", "fortnite", "halo", "cyberpunk", "orbit"].map((id) =>
+const featured = ["skyline", "snake", "orbit", "chess", "neon"].map((id) =>
   games.find((g) => g.id === id)!,
 );
 const normalize = (s: string) =>
@@ -47,7 +42,6 @@ export default function Hub() {
   const [view, setView] = useState<View>("explorar"),
     [slide, setSlide] = useState(0),
     [fav, setFav] = useState<string[]>([]),
-    [platform, setPlatform] = useState<Platform | null>(null),
     [genre, setGenre] = useState("Todos"),
     [search, setSearch] = useState(""),
     [sort, setSort] = useState("Destacados"),
@@ -83,39 +77,10 @@ export default function Hub() {
     return () =>
       navigator.serviceWorker.removeEventListener("message", message);
   }, []);
-  const playHere = () => {
-    setGame(null);
-    setView("explorar");
-    location.hash = "explorar";
-    setPlatform("html");
-    setGenre("Todos");
-    setSearch("");
-    requestAnimationFrame(() =>
-      library.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
-  };
-  const [portalIssue, setPortalIssue] = useState(false);
-  useEffect(() => {
-    setPortalIssue(false);
-    if (!game || game.platform === "html") return;
-    let active = true;
-    fetch(platformFor(game.platform).url, {
-      method: "HEAD",
-      mode: "no-cors",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      signal: AbortSignal.timeout(6000),
-    }).catch(() => {
-      if (active) setPortalIssue(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, [game]);
   const go = (v: View) => {
     setView(v);
     location.hash = v;
-    setPlatform(null);
+
     setGenre("Todos");
     setSearch("");
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -230,22 +195,43 @@ export default function Hub() {
   const filtered = games.filter(
     (g) =>
       (view !== "favoritos" || fav.includes(g.id)) &&
-      (!platform || platform === g.platform) &&
       (genre === "Todos" || genre === g.genre) &&
-      normalize(
-        [g.name, g.genre, platformFor(g.platform).name].join(" "),
-      ).includes(normalize(search.trim())),
+      normalize([g.name, g.genre, g.id].join(" ")).includes(
+        normalize(search.trim()),
+      ),
   );
   if (sort === "A–Z")
     filtered.sort((a, b) => a.name.localeCompare(b.name, "es"));
-  const selectPlatform = (p: Platform) => {
-    setPlatform(platform === p ? null : p);
-    setGenre("Todos");
-    setSearch("");
-    requestAnimationFrame(() =>
-      library.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+  const [round, restart] = useState(0);
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const history = JSON.parse(
+        localStorage.getItem("gamehub-recent") || "[]",
+      );
+      if (Array.isArray(history))
+        setRecent(
+          history.filter((id) => games.some((g) => g.id === id)).slice(0, 8),
+        );
+    } catch {}
+  }, []);
+  function playGame(chosen: Game) {
+    const history = [
+      chosen.id,
+      ...recent.filter((id) => id !== chosen.id),
+    ].slice(0, 8);
+    setRecent(history);
+    try {
+      localStorage.setItem("gamehub-recent", JSON.stringify(history));
+    } catch {}
+    setGame(chosen);
+  }
+  if (sort === "Recientes")
+    filtered.sort(
+      (a, b) =>
+        (recent.includes(a.id) ? recent.indexOf(a.id) : 99) -
+        (recent.includes(b.id) ? recent.indexOf(b.id) : 99),
     );
-  };
   return (
     <>
       <header className="top">
@@ -305,8 +291,7 @@ export default function Hub() {
       <main>
         {!online && (
           <div className="warning">
-            Sin conexión a GameHub.{" "}
-            <button onClick={playHere}>Ver juegos locales</button> ·{" "}
+            Estás jugando sin conexión.{" "}
             <button onClick={() => go("conexion")}>Ver diagnóstico</button>
           </div>
         )}
@@ -324,23 +309,16 @@ export default function Hub() {
                 <h1>{current.name}</h1>
                 <div className="herometa">
                   <span>
-                    <Brand id={current.platform} />
-                    {platformFor(current.platform).name}
+                    <Gamepad2 size={16} /> {current.genre}
                   </span>
                   <b>·</b>
-                  <span>{current.genre}</span>
-                  <b>·</b>
                   <span>
-                    {current.id === "fortnite"
-                      ? "Multijugador"
-                      : current.platform === "html"
-                        ? "Jugar aquí"
-                        : "Un jugador"}
+                    {current.id === "chess" ? "Dos jugadores" : "Un jugador"}
                   </span>
                 </div>
                 <p>{current.desc}</p>
                 <div className="heroactions">
-                  <button className="primary" onClick={() => setGame(current)}>
+                  <button className="primary" onClick={() => playGame(current)}>
                     <Play size={16} fill="currentColor" />
                     Jugar ahora
                   </button>
@@ -389,38 +367,10 @@ export default function Hub() {
                 </div>
               </div>
             </section>
-            <section className="platform-section">
-              <div className="libraryhead">
-                <div className="section-title">
-                  <Layers3 />
-                  <h2>Plataformas</h2>
-                </div>
-                <button className="textbtn" onClick={playHere}>
-                  <Gamepad2 size={16} />
-                  Jugar aquí <ArrowRight size={14} />
-                </button>
-              </div>
-              <div className="platforms">
-                {platforms.map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => selectPlatform(p.id)}
-                    className={
-                      "platform " + (platform === p.id ? "selected" : "")
-                    }
-                    aria-pressed={platform === p.id}
-                  >
-                    <Brand id={p.id} />
-                    <strong>{p.name}</strong>
-                    <ChevronRight className="tileArrow" size={14} />
-                  </button>
-                ))}
-              </div>
-            </section>
           </>
         )}
         {view === "conexion" ? (
-          <Connection />
+          <Connection offlineReady={offlineReady} />
         ) : (
           <section className="library" ref={library}>
             <div className="libraryhead">
@@ -433,38 +383,44 @@ export default function Hub() {
                 </h2>
                 <span className="count">{filtered.length}</span>
               </div>
-              <label className="search">
-                <Search size={16} />
-                <input
-                  aria-label="Buscar juegos"
-                  ref={searchBox}
-                  placeholder="Buscar juegos..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-                {search ? (
-                  <button
-                    aria-label="Borrar búsqueda"
-                    onClick={() => setSearch("")}
-                  >
-                    <X size={14} />
-                  </button>
-                ) : (
-                  <kbd>/</kbd>
-                )}
-              </label>
+              <div className="librarytools">
+                <button
+                  className="random"
+                  disabled={!filtered.length}
+                  onClick={() =>
+                    playGame(
+                      filtered[Math.floor(Math.random() * filtered.length)],
+                    )
+                  }
+                >
+                  <Shuffle size={15} />
+                  Aleatorio
+                </button>
+                <label className="search">
+                  <Search size={16} />
+                  <input
+                    aria-label="Buscar juegos"
+                    ref={searchBox}
+                    placeholder="Buscar juegos..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                  {search ? (
+                    <button
+                      aria-label="Borrar búsqueda"
+                      onClick={() => setSearch("")}
+                    >
+                      <X size={14} />
+                    </button>
+                  ) : (
+                    <kbd>/</kbd>
+                  )}
+                </label>
+              </div>
             </div>
             <div className="filters">
               <div className="chips">
-                {[
-                  "Todos",
-                  "Acción",
-                  "Aventura",
-                  "Carreras",
-                  "RPG",
-                  "Arcade",
-                  "Simulación",
-                ].map((c) => (
+                {genres.map((c) => (
                   <button
                     key={c}
                     aria-pressed={genre === c}
@@ -484,51 +440,41 @@ export default function Hub() {
                 >
                   <option>Destacados</option>
                   <option>A–Z</option>
+                  <option>Recientes</option>
                 </select>
                 <ChevronDown size={12} />
               </label>
             </div>
-            {platform && (
-              <div className="selection">
-                <button onClick={() => setPlatform(null)}>
-                  {platformFor(platform).name} <X size={13} />
-                </button>
-                {platform === "html" && (
-                  <span className="offlinehint">
-                    {offlineReady
-                      ? "Disponibles sin conexión"
-                      : "Se juegan dentro de GameHub"}
-                  </span>
-                )}
-                {platform !== "html" && (
-                  <a
-                    href={platformFor(platform).url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Abrir plataforma <ArrowUpRight size={14} />
-                  </a>
-                )}
-              </div>
-            )}
             <div className="games">
               {filtered.map((g) => (
                 <article className="card" key={g.id}>
                   <button
                     className="cardopen"
-                    onClick={() => setGame(g)}
+                    onClick={() => playGame(g)}
                     aria-label={"Abrir " + g.name}
                   >
                     <div
-                      className={"cover cover-" + g.id}
-                      style={{ backgroundImage: `url(${art(g)})` }}
+                      className={
+                        "cover cover-" +
+                        g.id +
+                        (g.sprite === undefined ? "" : " retro")
+                      }
+                      style={
+                        g.sprite === undefined
+                          ? { backgroundImage: `url(${art(g)})` }
+                          : {
+                              backgroundImage: `linear-gradient(120deg,hsl(${(g.sprite * 67) % 360} 70% 40% / .35), transparent 80%)`,
+                            }
+                      }
                     >
-                      <span className="coverbadge">
-                        <Brand id={g.platform} />
-                        {g.platform === "html"
-                          ? "Jugar aquí"
-                          : platformFor(g.platform).short}
-                      </span>
+                      {g.sprite !== undefined && (
+                        <span
+                          className="snapshot"
+                          style={{
+                            backgroundPosition: `${((g.sprite % 10) * 100) / 9}% ${(Math.floor(g.sprite / 10) * 100) / 9}%`,
+                          }}
+                        />
+                      )}
                       <span className="playhover">
                         <Play size={22} fill="currentColor" />
                       </span>
@@ -577,7 +523,7 @@ export default function Hub() {
                   className="secondary"
                   onClick={() => {
                     if (view === "favoritos" && !fav.length) go("explorar");
-                    setPlatform(null);
+
                     setGenre("Todos");
                     setSearch("");
                   }}
@@ -596,6 +542,9 @@ export default function Hub() {
           <Cloud size={16} />
           GameHub Cloud
         </span>
+        <a href="/credits.html" target="_blank" rel="noopener">
+          Créditos y licencias
+        </a>
         <button onClick={() => go("conexion")}>
           Estado de conexión <ArrowUpRight size={13} />
         </button>
@@ -607,9 +556,7 @@ export default function Hub() {
         onClick={(e) => {
           if (e.target === modal.current) setGame(null);
         }}
-        className={
-          "gamedialog " + (game?.platform === "html" ? "arcadedialog" : "")
-        }
+        className="gamedialog arcadedialog"
       >
         {game && (
           <>
@@ -620,96 +567,42 @@ export default function Hub() {
             >
               <X size={19} />
             </button>
-            {game.platform === "html" ? (
-              <>
-                <button
-                  className="close expandgame"
-                  aria-label="Ampliar juego"
-                  onClick={fullscreen}
-                >
-                  {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-                </button>
-                {game.id === "neon" ? <Arcade /> : <Orbit />}
-              </>
-            ) : (
-              <>
-                <div
-                  className="detailcover"
-                  style={{ backgroundImage: `url(${art(game)})` }}
+            <button
+              className="close expandgame"
+              aria-label="Ampliar juego"
+              onClick={fullscreen}
+            >
+              {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+            </button>
+            {game.sprite !== undefined ? (
+              <div className="arcade mini">
+                <h2>{game.name}</h2>
+                <p>{game.desc}</p>
+                <iframe
+                  key={round}
+                  title={game.name}
+                  src={"/arcade/index.html#" + game.id}
+                  onLoad={(e) => e.currentTarget.focus()}
                 />
-                <div className="detailbody">
-                  <div className="detailmeta">
-                    <Brand id={game.platform} />
-                    {platformFor(game.platform).name}
-                    <span>·</span>
-                    {game.genre}
-                  </div>
-                  <h2>{game.name}</h2>
-                  <p>{game.desc}</p>
-                  {portalIssue && (
-                    <p className="warning">
-                      El navegador no ha podido confirmar el acceso al portal.
-                      Prueba su enlace oficial o revisa el diagnóstico de
-                      conexión.
-                    </p>
-                  )}
-                  <div className="handoff">
-                    <ArrowUpRight size={17} />
-                    <span>
-                      {game.id === "fortnite"
-                        ? "Xbox Cloud Gaming abre Fortnite en su sitio oficial. Requiere una red con acceso a Xbox y una región compatible."
-                        : "Se abrirá la plataforma oficial en otra pestaña. Puede requerir cuenta, licencia o suscripción."}
-                    </span>
-                  </div>
-                  <div className="detailactions">
-                    <a
-                      className="primary"
-                      href={game.url}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      Abrir en {platformFor(game.platform).short}
-                      <ArrowUpRight size={16} />
-                    </a>
-                    <button
-                      className="secondary"
-                      aria-label="Guardar en favoritos"
-                      aria-pressed={fav.includes(game.id)}
-                      onClick={() => toggle(game.id)}
-                    >
-                      <Heart
-                        size={17}
-                        fill={fav.includes(game.id) ? "currentColor" : "none"}
-                      />
-                    </button>
-                  </div>
-                  <div className="alternatives">
-                    {game.id === "fortnite" && (
-                      <a
-                        href="https://play.geforcenow.com/games?game-id=100013311"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="textbtn"
-                      >
-                        Fortnite en GeForce NOW <ArrowUpRight size={14} />
-                      </a>
-                    )}
-                    <button className="textbtn" onClick={playHere}>
-                      <Gamepad2 size={16} />
-                      Ver juegos que funcionan aquí
-                    </button>
-                  </div>
+                <div className="minifoot">
+                  <span>Toca el juego para empezar</span>
                   <button
                     className="textbtn"
-                    onClick={() => {
-                      setGame(null);
-                      go("conexion");
-                    }}
+                    onClick={() => restart(round + 1)}
                   >
-                    Solucionar problemas de conexión <ArrowRight size={14} />
+                    <RotateCcw size={14} />
+                    Reiniciar
                   </button>
                 </div>
-              </>
+              </div>
+            ) : game.id === "neon" ? (
+              <Arcade />
+            ) : game.id === "orbit" ? (
+              <Orbit />
+            ) : game.id === "skyline" ? (
+              <Skyline />
+            ) : (
+              <Classics {...game} />
             )}
           </>
         )}

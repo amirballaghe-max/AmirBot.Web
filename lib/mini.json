@@ -1,0 +1,602 @@
+[
+  {
+    "id": "arcfire",
+    "name": "Arcfire",
+    "genre": "Acción",
+    "desc": "Mantén para trazar el arco y suelta para disparar."
+  },
+  {
+    "id": "bcannon",
+    "name": "B Cannon",
+    "genre": "Acción",
+    "desc": "Toca para girar y mantén para disparar."
+  },
+  {
+    "id": "bombup",
+    "name": "Bomb Up",
+    "genre": "Acción",
+    "desc": "Toca para lanzar una bomba."
+  },
+  {
+    "id": "bwalls",
+    "name": "B Walls",
+    "genre": "Acción",
+    "desc": "Toca para disparar entre las paredes."
+  },
+  {
+    "id": "catapult",
+    "name": "Catapult",
+    "genre": "Acción",
+    "desc": "Toca para lanzar el proyectil."
+  },
+  {
+    "id": "catep",
+    "name": "Cate P",
+    "genre": "Acción",
+    "desc": "Toca para girar y disparar."
+  },
+  {
+    "id": "chargebeam",
+    "name": "Charge Beam",
+    "genre": "Acción",
+    "desc": "Toca para disparar o mantén y suelta para lanzar un rayo."
+  },
+  {
+    "id": "colorroll",
+    "name": "Color Roll",
+    "genre": "Acción",
+    "desc": "Toca para disparar al color adecuado."
+  },
+  {
+    "id": "counterb",
+    "name": "Counter B",
+    "genre": "Acción",
+    "desc": "Mantén para activar el rayo."
+  },
+  {
+    "id": "dfight",
+    "name": "D Fight",
+    "genre": "Acción",
+    "desc": "Desliza para pilotar el avión."
+  },
+  {
+    "id": "divarr",
+    "name": "Divarr",
+    "genre": "Acción",
+    "desc": "Toca para disparar y dividir las flechas."
+  },
+  {
+    "id": "dlaser",
+    "name": "D Laser",
+    "genre": "Acción",
+    "desc": "Toca para girar y mantén para detenerte."
+  },
+  {
+    "id": "dmissile",
+    "name": "D Missile",
+    "genre": "Acción",
+    "desc": "Toca para lanzar y mantén para girar."
+  },
+  {
+    "id": "dpistols",
+    "name": "D Pistols",
+    "genre": "Acción",
+    "desc": "Toca para girar y disparar. Mantén para cruzar los disparos."
+  },
+  {
+    "id": "embattled",
+    "name": "Embattled",
+    "genre": "Acción",
+    "desc": "Toca para girar y mantén para defenderte."
+  },
+  {
+    "id": "grenadier",
+    "name": "Grenadier",
+    "genre": "Acción",
+    "desc": "Toca para salir y mantén para lanzar la granada."
+  },
+  {
+    "id": "hyperlaser",
+    "name": "Hyper Laser",
+    "genre": "Acción",
+    "desc": "Mantén para activar el láser."
+  },
+  {
+    "id": "islash",
+    "name": "I Slash",
+    "genre": "Acción",
+    "desc": "Mantén para atacar con la espada."
+  },
+  {
+    "id": "laserfortress",
+    "name": "Laser Fortress",
+    "genre": "Acción",
+    "desc": "Mantén para disparar el láser."
+  },
+  {
+    "id": "mortar",
+    "name": "Mortar",
+    "genre": "Acción",
+    "desc": "Mantén para ajustar la distancia y suelta para disparar."
+  },
+  {
+    "id": "pumppress",
+    "name": "Pump Press",
+    "genre": "Acción",
+    "desc": "Toca para disparar y mantén para acelerar."
+  },
+  {
+    "id": "raid",
+    "name": "Raid",
+    "genre": "Acción",
+    "desc": "Mantén para acelerar y suelta para lanzar una bomba."
+  },
+  {
+    "id": "scrambird",
+    "name": "Scrambird",
+    "genre": "Acción",
+    "desc": "Toca para volar y disparar."
+  },
+  {
+    "id": "tlaser",
+    "name": "T Laser",
+    "genre": "Acción",
+    "desc": "Desliza para apuntar con la mira."
+  },
+  {
+    "id": "tpunch",
+    "name": "T Punch",
+    "genre": "Acción",
+    "desc": "Toca para golpear y mantén para rodar."
+  },
+  {
+    "id": "aerialbar",
+    "name": "Aerial Bar",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar y mantén para volar."
+  },
+  {
+    "id": "baroll",
+    "name": "Baroll",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar y mantén para frenar."
+  },
+  {
+    "id": "bottop",
+    "name": "Bottop",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar y mantén para volar."
+  },
+  {
+    "id": "ctower",
+    "name": "C Tower",
+    "genre": "Plataformas",
+    "desc": "Mantén para escalar la torre."
+  },
+  {
+    "id": "floater",
+    "name": "Floater",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar y mantén para volar."
+  },
+  {
+    "id": "floors5",
+    "name": "Floors 5",
+    "genre": "Plataformas",
+    "desc": "Toca hasta dos veces para saltar y mantén para volar."
+  },
+  {
+    "id": "froooog",
+    "name": "Froooog",
+    "genre": "Plataformas",
+    "desc": "Mantén para agacharte y suelta para saltar."
+  },
+  {
+    "id": "graveler",
+    "name": "Graveler",
+    "genre": "Plataformas",
+    "desc": "Mantén para invertir la gravedad."
+  },
+  {
+    "id": "intow",
+    "name": "In Tow",
+    "genre": "Plataformas",
+    "desc": "Toca varias veces para encadenar saltos."
+  },
+  {
+    "id": "jujump",
+    "name": "Jujump",
+    "genre": "Plataformas",
+    "desc": "Pulsa para saltar."
+  },
+  {
+    "id": "jumpon",
+    "name": "Jump On",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar sobre la siguiente plataforma."
+  },
+  {
+    "id": "lightdark",
+    "name": "Light Dark",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar y mantén para volar."
+  },
+  {
+    "id": "mfield",
+    "name": "M Field",
+    "genre": "Plataformas",
+    "desc": "Toca hasta dos veces para saltar y mantén para acelerar."
+  },
+  {
+    "id": "mirrorfloor",
+    "name": "Mirror Floor",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar y mantén para acelerar."
+  },
+  {
+    "id": "monjum",
+    "name": "Monjum",
+    "genre": "Plataformas",
+    "desc": "Mantén para retroceder y suelta para saltar."
+  },
+  {
+    "id": "nsclimb",
+    "name": "Ns Climb",
+    "genre": "Plataformas",
+    "desc": "Toca para cambiar de dirección."
+  },
+  {
+    "id": "portalj",
+    "name": "Portal J",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar por el portal."
+  },
+  {
+    "id": "rollnrope",
+    "name": "Rollnrope",
+    "genre": "Plataformas",
+    "desc": "Toca para alternar entre correr y saltar."
+  },
+  {
+    "id": "rwheel",
+    "name": "R Wheel",
+    "genre": "Plataformas",
+    "desc": "Toca varias veces para encadenar saltos."
+  },
+  {
+    "id": "skyfloor",
+    "name": "Sky Floor",
+    "genre": "Plataformas",
+    "desc": "Desliza para moverte por el cielo."
+  },
+  {
+    "id": "survivor",
+    "name": "Survivor",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar."
+  },
+  {
+    "id": "tapej",
+    "name": "Tape J",
+    "genre": "Plataformas",
+    "desc": "Mantén para tensar la cinta y suelta para saltar."
+  },
+  {
+    "id": "tappump",
+    "name": "Tappump",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar y mantén para inflar."
+  },
+  {
+    "id": "turbulent",
+    "name": "Turbulent",
+    "genre": "Plataformas",
+    "desc": "Toca para saltar sobre las olas."
+  },
+  {
+    "id": "zartan",
+    "name": "Zartan",
+    "genre": "Plataformas",
+    "desc": "Mantén para agarrarte a la cuerda y suelta para avanzar."
+  },
+  {
+    "id": "bblast",
+    "name": "B Blast",
+    "genre": "Puzles",
+    "desc": "Mantén para seleccionar y suelta para eliminar las bolas."
+  },
+  {
+    "id": "bmath",
+    "name": "B Math",
+    "genre": "Puzles",
+    "desc": "Toca la respuesta correcta."
+  },
+  {
+    "id": "breedc",
+    "name": "Breed C",
+    "genre": "Puzles",
+    "desc": "Toca grupos de cuatro o más bloques conectados."
+  },
+  {
+    "id": "cardq",
+    "name": "Card Q",
+    "genre": "Puzles",
+    "desc": "Toca para extraer una carta."
+  },
+  {
+    "id": "cnodes",
+    "name": "C Nodes",
+    "genre": "Puzles",
+    "desc": "Toca para cortar una conexión."
+  },
+  {
+    "id": "crossline",
+    "name": "Cross Line",
+    "genre": "Puzles",
+    "desc": "Toca para conectar las líneas."
+  },
+  {
+    "id": "findastar",
+    "name": "Find A Star",
+    "genre": "Puzles",
+    "desc": "Toca para destapar las casillas y encontrar la estrella."
+  },
+  {
+    "id": "forfour",
+    "name": "Forfour",
+    "genre": "Puzles",
+    "desc": "Toca para hacer rodar la pieza."
+  },
+  {
+    "id": "hexmin",
+    "name": "Hexmin",
+    "genre": "Puzles",
+    "desc": "Toca para girar las piezas."
+  },
+  {
+    "id": "hitblowup",
+    "name": "Hit Blow Up",
+    "genre": "Puzles",
+    "desc": "Toca para seleccionar un color."
+  },
+  {
+    "id": "makemaze",
+    "name": "Make Maze",
+    "genre": "Puzles",
+    "desc": "Toca o arrastra para construir y quitar paredes."
+  },
+  {
+    "id": "molen",
+    "name": "Mole N",
+    "genre": "Puzles",
+    "desc": "Toca para golpear el número."
+  },
+  {
+    "id": "numberline",
+    "name": "Number Line",
+    "genre": "Puzles",
+    "desc": "Toca para sumar."
+  },
+  {
+    "id": "pairsdrop",
+    "name": "Pairs Drop",
+    "genre": "Puzles",
+    "desc": "Toca para descubrir las parejas."
+  },
+  {
+    "id": "pfit",
+    "name": "P Fit",
+    "genre": "Puzles",
+    "desc": "Desliza para encajar las piezas."
+  },
+  {
+    "id": "pileup",
+    "name": "Pileup",
+    "genre": "Puzles",
+    "desc": "Desliza para apilar los bloques."
+  },
+  {
+    "id": "sumten",
+    "name": "Sum Ten",
+    "genre": "Puzles",
+    "desc": "Toca para avanzar y sumar diez."
+  },
+  {
+    "id": "thanoi",
+    "name": "T Hanoi",
+    "genre": "Puzles",
+    "desc": "Toca para tomar o soltar un disco. Mantén para acortar la torre."
+  },
+  {
+    "id": "vhwalls",
+    "name": "Vh Walls",
+    "genre": "Puzles",
+    "desc": "Toca para colocar una pared."
+  },
+  {
+    "id": "accelb",
+    "name": "Accel B",
+    "genre": "Carreras",
+    "desc": "Toca para disparar y mantén para acelerar."
+  },
+  {
+    "id": "balltour",
+    "name": "Ball Tour",
+    "genre": "Carreras",
+    "desc": "Mantén para avanzar."
+  },
+  {
+    "id": "bsfish",
+    "name": "Bs Fish",
+    "genre": "Carreras",
+    "desc": "Mantén para nadar más rápido."
+  },
+  {
+    "id": "futurewake",
+    "name": "Future Wake",
+    "genre": "Carreras",
+    "desc": "Desliza para cambiar la trayectoria."
+  },
+  {
+    "id": "geocent",
+    "name": "Geocent",
+    "genre": "Carreras",
+    "desc": "Mantén para girar y acelerar."
+  },
+  {
+    "id": "infrange",
+    "name": "Inf Range",
+    "genre": "Carreras",
+    "desc": "Toca para girar en ángulo recto o mantén para girar despacio."
+  },
+  {
+    "id": "mrider",
+    "name": "M Rider",
+    "genre": "Carreras",
+    "desc": "Mantén para subir."
+  },
+  {
+    "id": "notturn",
+    "name": "Not Turn",
+    "genre": "Carreras",
+    "desc": "Mantén para girar y acelerar."
+  },
+  {
+    "id": "parking",
+    "name": "Parking",
+    "genre": "Carreras",
+    "desc": "Mantén para girar a la derecha."
+  },
+  {
+    "id": "pillars3d",
+    "name": "Pillars 3D",
+    "genre": "Carreras",
+    "desc": "Desliza para esquivar los pilares."
+  },
+  {
+    "id": "slalom",
+    "name": "Slalom",
+    "genre": "Carreras",
+    "desc": "Mantén para girar y suelta para cambiar de dirección."
+  },
+  {
+    "id": "slanes",
+    "name": "S Lanes",
+    "genre": "Carreras",
+    "desc": "Mantén para avanzar y disparar."
+  },
+  {
+    "id": "tlanes",
+    "name": "T Lanes",
+    "genre": "Carreras",
+    "desc": "Toca para cambiar de dirección."
+  },
+  {
+    "id": "twolane",
+    "name": "Two Lane",
+    "genre": "Carreras",
+    "desc": "Toca para cambiar de carril y mantén para acelerar."
+  },
+  {
+    "id": "antlion",
+    "name": "Ant Lion",
+    "genre": "Arcade",
+    "desc": "Mantén para caminar."
+  },
+  {
+    "id": "balance",
+    "name": "Balance",
+    "genre": "Arcade",
+    "desc": "Desliza para mantener el equilibrio."
+  },
+  {
+    "id": "balloon",
+    "name": "Balloon",
+    "genre": "Arcade",
+    "desc": "Desliza para cambiar el viento."
+  },
+  {
+    "id": "bamboo",
+    "name": "Bamboo",
+    "genre": "Arcade",
+    "desc": "Toca para girar y mantén para atravesar el bambú."
+  },
+  {
+    "id": "castn",
+    "name": "Cast N",
+    "genre": "Arcade",
+    "desc": "Mantén y suelta para lanzar el anzuelo. Toca para recoger."
+  },
+  {
+    "id": "darkcave",
+    "name": "Dark Cave",
+    "genre": "Arcade",
+    "desc": "Desliza para explorar la cueva."
+  },
+  {
+    "id": "descents",
+    "name": "Descent S",
+    "genre": "Arcade",
+    "desc": "Mantén para impulsar la nave hacia arriba."
+  },
+  {
+    "id": "flipbomb",
+    "name": "Flipbomb",
+    "genre": "Arcade",
+    "desc": "Toca para voltear la bomba."
+  },
+  {
+    "id": "flipo",
+    "name": "Flip O",
+    "genre": "Arcade",
+    "desc": "Toca para activar las palancas."
+  },
+  {
+    "id": "golfme",
+    "name": "Golfme",
+    "genre": "Arcade",
+    "desc": "Mantén para apuntar y suelta para saltar."
+  },
+  {
+    "id": "kite",
+    "name": "Kite",
+    "genre": "Arcade",
+    "desc": "Mantén para crear viento."
+  },
+  {
+    "id": "lland",
+    "name": "Lland",
+    "genre": "Arcade",
+    "desc": "Mantén para activar los propulsores."
+  },
+  {
+    "id": "numberball",
+    "name": "Number Ball",
+    "genre": "Arcade",
+    "desc": "Mantén para apuntar y suelta para golpear."
+  },
+  {
+    "id": "pizzaarrow",
+    "name": "Pizza Arrow",
+    "genre": "Arcade",
+    "desc": "Mantén para tensar y suelta para lanzar."
+  },
+  {
+    "id": "reflector",
+    "name": "Reflector",
+    "genre": "Arcade",
+    "desc": "Toca para girar y mantén para reforzar el escudo."
+  },
+  {
+    "id": "snake1",
+    "name": "Snake 1",
+    "genre": "Arcade",
+    "desc": "Toca para girar."
+  },
+  {
+    "id": "swingby",
+    "name": "Swingby",
+    "genre": "Arcade",
+    "desc": "Mantén para girar a la derecha."
+  }
+]

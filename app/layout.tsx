@@ -8,7 +8,7 @@ import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "./style.css";
 export const metadata: Metadata = {
   title: "GameHub Cloud · Explorar",
-  description: "Tu biblioteca de cloud gaming y juegos de navegador.",
+  description: "Juegos de navegador, clásicos y arcade para jugar aquí, incluso sin conexión.",
 };
 export const viewport: Viewport = { themeColor: "#090c10" };
 export default function Layout({ children }: { children: React.ReactNode }) {

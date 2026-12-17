@@ -2,9 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
-  ArrowUpRight,
   Cable,
-  CheckCircle2,
   Download,
   Gamepad2,
   Monitor,
@@ -12,17 +10,16 @@ import {
   Wifi,
   Zap,
 } from "lucide-react";
-import { platforms } from "../lib/catalog";
-import { Brand } from "./Brand";
 import Remote from "./Remote";
-type Status = { id: string; state: string };
-export default function Connection() {
+export default function Connection({
+  offlineReady,
+}: {
+  offlineReady: boolean;
+}) {
   const [ms, setMs] = useState<number | null>(null),
     [mb, setMb] = useState<number | null>(null),
     [busy, setBusy] = useState(false),
     [err, setErr] = useState(""),
-    [services, setServices] = useState<Status[]>([]),
-    [local, setLocal] = useState<Record<string, boolean>>({}),
     [time, setTime] = useState(""),
     [rtc, setRtc] = useState(false),
     [pad, setPad] = useState(false);
@@ -34,42 +31,6 @@ export default function Connection() {
     setMs(null);
     setMb(null);
     setTime("");
-    setServices([]);
-    setLocal({});
-    const serviceCheck = async () => {
-      try {
-        const res = await fetch("/api/services", {
-          cache: "no-store",
-          signal: AbortSignal.timeout(12000),
-        });
-        if (!res.ok) throw Error();
-        const data = await res.json();
-        if (id === sequence.current) setServices(data.services);
-      } catch {
-        if (id === sequence.current)
-          setServices(platforms.map((p) => ({ id: p.id, state: "unknown" })));
-      }
-    };
-    const localCheck = async () => {
-      const entries = await Promise.all(
-        platforms.map(async (p) => {
-          try {
-            await fetch(p.url, {
-              method: "HEAD",
-              mode: "no-cors",
-              credentials: "omit",
-              referrerPolicy: "no-referrer",
-              cache: "no-store",
-              signal: AbortSignal.timeout(6500),
-            });
-            return [p.id, true];
-          } catch {
-            return [p.id, false];
-          }
-        }),
-      );
-      if (sequence.current === id) setLocal(Object.fromEntries(entries));
-    };
     const speed = async () => {
       try {
         const times = [];
@@ -106,7 +67,7 @@ export default function Connection() {
           );
       }
     };
-    await Promise.all([speed(), serviceCheck(), localCheck()]);
+    await speed();
     if (sequence.current === id) {
       setBusy(false);
       setTime(
@@ -183,67 +144,24 @@ export default function Connection() {
         <div className="panelhead">
           <h2>
             <Wifi />
-            Disponibilidad de servicios
+            Juegos sin conexión
           </h2>
-          <small>{time ? "Última prueba · " + time : "Midiendo…"}</small>
+          <small>{time && "Última prueba · " + time}</small>
         </div>
         <p>
-          La prueba comprueba el portal desde GameHub y el acceso desde este
-          navegador. La disponibilidad de cada juego depende del proveedor y de
-          tu región.
+          {offlineReady
+            ? "Los juegos están guardados en este navegador. Puedes jugar sin conexión."
+            : "Al abrir la web con internet, los juegos se guardan automáticamente si el navegador permite almacenamiento sin conexión."}
         </p>
-        <div className="servicelist">
-          {platforms.map((p) => {
-            const s = services.find((x) => x.id === p.id)?.state;
-            const ok = s === "ready" && local[p.id];
-            const text =
-              !s || local[p.id] === undefined
-                ? "Comprobando…"
-                : ok
-                  ? "Portal accesible"
-                  : !local[p.id]
-                    ? "Acceso sin confirmar"
-                    : s === "unavailable"
-                      ? "Portal con incidencias"
-                      : "Sin confirmar";
-            return (
-              <div key={p.id}>
-                <Brand id={p.id} />
-                <strong>{p.name}</strong>
-                <span className={ok ? "good" : "muted"}>{text}</span>
-                {p.id !== "html" && (
-                  <a
-                    href={p.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={"Abrir " + p.name}
-                  >
-                    <ArrowUpRight size={16} />
-                  </a>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        {services.some((s) => s.state !== "ready" || local[s.id] === false) && (
-          <aside className="tip">
-            <strong>Si un portal no responde</strong>
-            <p>
-              Abre su enlace oficial para ver avisos de mantenimiento o
-              requisitos de cuenta. Si solo falla en esta red, consulta los
-              permisos con su administrador. El proveedor también puede limitar
-              las comprobaciones automáticas.
-            </p>
-          </aside>
-        )}
       </section>
       <Remote />
       <details className="panel">
         <summary>Controles y calidad de vídeo</summary>
         <p>
-          Neon Breaker admite teclado, ratón, pantalla táctil y mandos estándar.
-          Pulsa un botón del mando para activarlo. Las plataformas oficiales
-          gestionan sus propios controles y la calidad de transmisión.
+          Todos los juegos se abren en GameHub. En los minijuegos de ABA Games,
+          toca la pantalla o haz clic para empezar. Los juegos de una pulsación
+          también admiten la barra espaciadora. Skyline Sprint, Neon Breaker y
+          Orbit Rush admiten mandos estándar.
         </p>
         <p>
           En vídeo WHEP, WebRTC adapta la recepción. Cuando el navegador lo

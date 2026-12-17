@@ -1,5 +1,5 @@
 // Only the public app shell and static assets are available offline.
-const cacheName = "gamehub-static-v1";
+const cacheName = "gamehub-static-v2";
 self.addEventListener("install", (event) =>
   event.waitUntil(self.skipWaiting()),
 );
@@ -9,7 +9,7 @@ self.addEventListener("activate", (event) =>
 function staticAsset(url) {
   return (
     url.origin === self.location.origin &&
-    ["/_next/static/", "/art/", "/brands/"].some((prefix) =>
+    ["/_next/static/", "/art/", "/arcade/", "/credits.html"].some((prefix) =>
       url.pathname.startsWith(prefix),
     )
   );
@@ -24,6 +24,8 @@ self.addEventListener("message", (event) => {
           event.data.resources.filter((value) => staticAsset(new URL(value))),
         ),
       ];
+      if (await cache.match("/"))
+        event.source?.postMessage("gamehub-offline-ready");
       const shell = await fetch("/", { cache: "no-cache" });
       if (!shell.ok || shell.redirected) return;
       const html = await shell.clone().text();
@@ -33,8 +35,23 @@ self.addEventListener("message", (event) => {
       const assets = new Set([
         ...resources,
         ...matches.map((match) => match[1]),
+        "/art/skyline.webp",
         "/art/neon.webp",
+        "/art/snake.webp",
+        "/art/chess.webp",
+        "/art/sudoku.webp",
+        "/art/mines.webp",
+        "/art/retro.webp",
+        "/arcade/index.html",
+        "/arcade/games.js",
+        "/arcade/crisp.js",
+        "/arcade/start.js",
+        "/arcade/sound.js",
         "/art/orbit.webp",
+        "/credits.html",
+        "/arcade/LICENSE-games.txt",
+        "/arcade/LICENSE-engine.txt",
+        "/arcade/LICENSE-chess.txt",
       ]);
       await Promise.all(
         [...assets].map(async (value) => {
@@ -42,6 +59,7 @@ self.addEventListener("message", (event) => {
         }),
       );
       await cache.put("/", shell);
+      await caches.delete("gamehub-static-v1");
       event.source?.postMessage("gamehub-offline-ready");
     })().catch(() => {}),
   );
@@ -53,7 +71,8 @@ self.addEventListener("fetch", (event) => {
   if (req.mode === "navigate" && url.pathname === "/") {
     event.respondWith(
       fetch(req).catch(
-        async () => (await caches.match("/")) || Response.error(),
+        async () =>
+          (await (await caches.open(cacheName)).match("/")) || Response.error(),
       ),
     );
   } else if (staticAsset(url)) {
@@ -61,7 +80,7 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         const cache = await caches.open(cacheName);
         const cached = await cache.match(req);
-        if (cached && url.pathname.startsWith("/_next/static/")) return cached;
+        if (cached) return cached;
         try {
           const response = await fetch(req);
           if (response.ok) await cache.put(req, response.clone());
