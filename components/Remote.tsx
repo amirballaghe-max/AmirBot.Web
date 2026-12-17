@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Plus, Radio, Server, Trash2, X } from "lucide-react";
+import { ArrowUpRight, Plus, Server, Trash2, X } from "lucide-react";
 type ServerItem = { name: string; url: string; type: "web" | "whep" };
 function safeUrl(s: string) {
   try {
@@ -28,21 +28,28 @@ function Player({ url }: { url: string }) {
       pc = new RTCPeerConnection();
     let session = "",
       disposed = false;
-    const timer = setTimeout(() => controller.abort(), 15000);
+    const incoming = new MediaStream();
+    const timer = setTimeout(() => {
+      if (disposed || pc.connectionState === "connected") return;
+      controller.abort();
+      pc.close();
+      setMessage(
+        "Se agotó el tiempo de conexión. Revisa los permisos de red y la configuración ICE del servidor WebRTC.",
+      );
+    }, 15000);
     pc.ontrack = (e) => {
       if (ref.current) {
-        ref.current.srcObject =
-          e.streams[0] ||
-          new MediaStream(
-            pc.getReceivers().flatMap((r) => (r.track ? [r.track] : [])),
-          );
+        incoming.addTrack(e.track);
+        ref.current.srcObject = incoming;
         ref.current
           .play()
           .catch(() => setMessage("Pulsa reproducir en el vídeo."));
       }
     };
     pc.onconnectionstatechange = () => {
-      if (!disposed)
+      if (pc.connectionState === "connected" || pc.connectionState === "failed")
+        clearTimeout(timer);
+      if (!disposed && !controller.signal.aborted)
         setMessage(
           (
             {
@@ -93,7 +100,6 @@ function Player({ url }: { url: string }) {
           type: "answer",
           sdp: await res.text(),
         });
-        clearTimeout(timer);
         let lastLost = 0,
           lastTotal = 0;
         async function tune() {
@@ -118,19 +124,22 @@ function Player({ url }: { url: string }) {
             }
           });
         }
-        while (!disposed) {
+        while (
+          !disposed &&
+          !controller.signal.aborted &&
+          pc.connectionState !== "failed"
+        ) {
           await tune();
           await new Promise((r) => setTimeout(r, 2500));
         }
       } catch {
-        if (!disposed) {
+        clearTimeout(timer);
+        if (!disposed && !controller.signal.aborted) {
           setMessage(
             "No se pudo recibir el vídeo. Comprueba la URL WHEP, el permiso de origen (CORS) y la conectividad del servidor.",
           );
           pc.close();
         }
-      } finally {
-        clearTimeout(timer);
       }
     })();
     return () => {
