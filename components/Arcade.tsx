@@ -66,10 +66,10 @@ export default function Arcade() {
       const axis = pad?.axes[0] || 0;
       const direction =
         Number(
-          keys.has("ArrowRight") || keys.has("d") || pad?.buttons[15]?.pressed,
+          keys.has("ArrowRight") || keys.has("d") || !!pad?.buttons[15]?.pressed,
         ) -
         Number(
-          keys.has("ArrowLeft") || keys.has("a") || pad?.buttons[14]?.pressed,
+          keys.has("ArrowLeft") || keys.has("a") || !!pad?.buttons[14]?.pressed,
         ) +
         (Math.abs(axis) > 0.15 ? axis : 0);
       if (phase.current === "play" || phase.current === "ready")
