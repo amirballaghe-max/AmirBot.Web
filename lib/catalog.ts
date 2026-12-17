@@ -40,6 +40,14 @@ export type Game = {
 const xbox = "https://www.xbox.com/play/games/";
 export const games: Game[] = [
   {
+    id: "fortnite",
+    name: "Fortnite",
+    platform: "xbox",
+    genre: "Acción",
+    desc: "Salta del autobús, reúne a tu escuadrón y compite por la victoria magistral. Juega gratis con una cuenta de Microsoft.",
+    url: xbox + "fortnite/BT5P2X999VH2",
+  },
+  {
     id: "halo",
     name: "Halo Infinite",
     platform: "xbox",
@@ -54,6 +62,14 @@ export const games: Game[] = [
     genre: "RPG",
     desc: "Recorre las calles de Night City como un mercenario en busca de un implante único.",
     url: "https://play.geforcenow.com/games?game-id=101606111",
+  },
+  {
+    id: "orbit",
+    name: "Orbit Rush",
+    platform: "html",
+    genre: "Carreras",
+    desc: "Pilota tu nave por una autopista de neón. Recoge los aros y esquiva las barreras.",
+    url: "#orbit",
   },
   {
     id: "forza",

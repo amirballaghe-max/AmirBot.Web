@@ -33,8 +33,9 @@ import {
 import { Mark, Brand } from "./Brand";
 import Connection from "./Connection";
 import Arcade from "./Arcade";
+import Orbit from "./Orbit";
 type View = "explorar" | "favoritos" | "conexion";
-const featured = ["forza", "halo", "cyberpunk", "hollow"].map((id) =>
+const featured = ["forza", "fortnite", "halo", "cyberpunk", "orbit"].map((id) =>
   games.find((g) => g.id === id)!,
 );
 const normalize = (s: string) =>
@@ -58,6 +59,41 @@ export default function Hub() {
     searchBox = useRef<HTMLInputElement>(null),
     library = useRef<HTMLElement>(null);
   const current = featured[slide];
+  const [offlineReady, setOfflineReady] = useState(false);
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV !== "production" ||
+      !("serviceWorker" in navigator)
+    )
+      return;
+    const message = (e: MessageEvent) => {
+      if (e.data === "gamehub-offline-ready") setOfflineReady(true);
+    };
+    navigator.serviceWorker.addEventListener("message", message);
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then(() => navigator.serviceWorker.ready)
+      .then((reg) => {
+        const resources = performance
+          .getEntriesByType("resource")
+          .map((r) => r.name);
+        reg.active?.postMessage({ type: "cache-games", resources });
+      })
+      .catch(() => {});
+    return () =>
+      navigator.serviceWorker.removeEventListener("message", message);
+  }, []);
+  const playHere = () => {
+    setGame(null);
+    setView("explorar");
+    location.hash = "explorar";
+    setPlatform("html");
+    setGenre("Todos");
+    setSearch("");
+    requestAnimationFrame(() =>
+      library.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
   const [portalIssue, setPortalIssue] = useState(false);
   useEffect(() => {
     setPortalIssue(false);
@@ -269,14 +305,15 @@ export default function Hub() {
       <main>
         {!online && (
           <div className="warning">
-            Se ha perdido la conexión con GameHub.{" "}
+            Sin conexión a GameHub.{" "}
+            <button onClick={playHere}>Ver juegos locales</button> ·{" "}
             <button onClick={() => go("conexion")}>Ver diagnóstico</button>
           </div>
         )}
         {view === "explorar" && (
           <>
             <section
-              className="hero"
+              className={"hero hero-" + current.id}
               aria-label="Juegos destacados"
               style={{ backgroundImage: `url(${art(current)})` }}
             >
@@ -293,7 +330,13 @@ export default function Hub() {
                   <b>·</b>
                   <span>{current.genre}</span>
                   <b>·</b>
-                  <span>Un jugador</span>
+                  <span>
+                    {current.id === "fortnite"
+                      ? "Multijugador"
+                      : current.platform === "html"
+                        ? "Jugar aquí"
+                        : "Un jugador"}
+                  </span>
                 </div>
                 <p>{current.desc}</p>
                 <div className="heroactions">
@@ -331,13 +374,15 @@ export default function Hub() {
                 <div className="arrows">
                   <button
                     aria-label="Destacado anterior"
-                    onClick={() => setSlide((slide + 3) % 4)}
+                    onClick={() =>
+                      setSlide((slide + featured.length - 1) % featured.length)
+                    }
                   >
                     <ChevronLeft size={17} />
                   </button>
                   <button
                     aria-label="Destacado siguiente"
-                    onClick={() => setSlide((slide + 1) % 4)}
+                    onClick={() => setSlide((slide + 1) % featured.length)}
                   >
                     <ChevronRight size={17} />
                   </button>
@@ -345,9 +390,15 @@ export default function Hub() {
               </div>
             </section>
             <section className="platform-section">
-              <div className="section-title">
-                <Layers3 />
-                <h2>Plataformas</h2>
+              <div className="libraryhead">
+                <div className="section-title">
+                  <Layers3 />
+                  <h2>Plataformas</h2>
+                </div>
+                <button className="textbtn" onClick={playHere}>
+                  <Gamepad2 size={16} />
+                  Jugar aquí <ArrowRight size={14} />
+                </button>
               </div>
               <div className="platforms">
                 {platforms.map((p) => (
@@ -442,6 +493,13 @@ export default function Hub() {
                 <button onClick={() => setPlatform(null)}>
                   {platformFor(platform).name} <X size={13} />
                 </button>
+                {platform === "html" && (
+                  <span className="offlinehint">
+                    {offlineReady
+                      ? "Disponibles sin conexión"
+                      : "Se juegan dentro de GameHub"}
+                  </span>
+                )}
                 {platform !== "html" && (
                   <a
                     href={platformFor(platform).url}
@@ -467,7 +525,9 @@ export default function Hub() {
                     >
                       <span className="coverbadge">
                         <Brand id={g.platform} />
-                        {platformFor(g.platform).short}
+                        {g.platform === "html"
+                          ? "Jugar aquí"
+                          : platformFor(g.platform).short}
                       </span>
                       <span className="playhover">
                         <Play size={22} fill="currentColor" />
@@ -547,7 +607,9 @@ export default function Hub() {
         onClick={(e) => {
           if (e.target === modal.current) setGame(null);
         }}
-        className={"gamedialog " + (game?.id === "neon" ? "arcadedialog" : "")}
+        className={
+          "gamedialog " + (game?.platform === "html" ? "arcadedialog" : "")
+        }
       >
         {game && (
           <>
@@ -558,8 +620,17 @@ export default function Hub() {
             >
               <X size={19} />
             </button>
-            {game.id === "neon" ? (
-              <Arcade />
+            {game.platform === "html" ? (
+              <>
+                <button
+                  className="close expandgame"
+                  aria-label="Ampliar juego"
+                  onClick={fullscreen}
+                >
+                  {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+                </button>
+                {game.id === "neon" ? <Arcade /> : <Orbit />}
+              </>
             ) : (
               <>
                 <div
@@ -585,8 +656,9 @@ export default function Hub() {
                   <div className="handoff">
                     <ArrowUpRight size={17} />
                     <span>
-                      Se abrirá la plataforma oficial en otra pestaña. Puede
-                      requerir cuenta, licencia o suscripción.
+                      {game.id === "fortnite"
+                        ? "Xbox Cloud Gaming abre Fortnite en su sitio oficial. Requiere una red con acceso a Xbox y una región compatible."
+                        : "Se abrirá la plataforma oficial en otra pestaña. Puede requerir cuenta, licencia o suscripción."}
                     </span>
                   </div>
                   <div className="detailactions">
@@ -609,6 +681,22 @@ export default function Hub() {
                         size={17}
                         fill={fav.includes(game.id) ? "currentColor" : "none"}
                       />
+                    </button>
+                  </div>
+                  <div className="alternatives">
+                    {game.id === "fortnite" && (
+                      <a
+                        href="https://play.geforcenow.com/games?game-id=100013311"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="textbtn"
+                      >
+                        Fortnite en GeForce NOW <ArrowUpRight size={14} />
+                      </a>
+                    )}
+                    <button className="textbtn" onClick={playHere}>
+                      <Gamepad2 size={16} />
+                      Ver juegos que funcionan aquí
                     </button>
                   </div>
                   <button

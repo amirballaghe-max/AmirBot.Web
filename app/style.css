@@ -1383,3 +1383,77 @@ details summary {
     transition: none !important;
   }
 }
+.expandgame {
+  right: 52px;
+}
+.alternatives {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 18px;
+}
+.offlinehint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.hero-fortnite {
+  background-position: center 65%;
+}
+:fullscreen .arcadedialog {
+  width: min(97vw, calc((100dvh - 200px) * 1.7));
+  max-width: 100%;
+  max-height: 100dvh;
+}
+:fullscreen .arcadedialog .arcade {
+  padding: 10px 16px;
+}
+:fullscreen .arcadedialog .arcade h2 {
+  font-size: 21px;
+  margin: 0;
+}
+:fullscreen .arcadedialog .arcade .detailmeta,
+:fullscreen .arcadedialog p {
+  display: none;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .arcadedialog,
+  :fullscreen .arcadedialog {
+    max-height: 100dvh;
+    width: 100vw;
+  }
+  .arcadedialog .arcade {
+    padding: 4px 8px;
+  }
+  .arcadedialog .detailmeta,
+  .arcadedialog h2,
+  .arcadedialog p {
+    display: none;
+  }
+  .arcadedialog .scoreboard {
+    margin: 0 0 6px;
+  }
+  .arcadedialog .playfield {
+    margin: 0 auto;
+    width: min(78vw, calc((100dvh - 32px) * 1.7));
+  }
+  .arcadedialog .detailactions {
+    position: absolute;
+    top: 50px;
+    right: 4px;
+    flex-direction: column;
+  }
+  .arcadedialog .detailactions button {
+    font-size: 0;
+    padding: 8px;
+    gap: 0;
+  }
+}
+@media (max-width: 650px) {
+  :fullscreen .arcadedialog {
+    width: 98vw;
+  }
+  .platform-section .textbtn {
+    font-size: 12px;
+  }
+}

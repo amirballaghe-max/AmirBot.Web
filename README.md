@@ -1,6 +1,6 @@
 # GameHub Cloud
 
-Biblioteca de juegos de navegador y videojuegos en la nube, en español. Incluye doce fichas con carátulas, búsqueda por nombre, género o proveedor, filtros, orden alfabético y favoritos locales. La aplicación está construida con React, Next.js y TypeScript. Las rutas de diagnóstico se ejecutan en Node.js.
+Biblioteca de juegos de navegador y videojuegos en la nube, en español. Incluye catorce fichas con carátulas, búsqueda por nombre, género o proveedor, filtros, orden alfabético y favoritos locales. La aplicación está construida con React, Next.js y TypeScript. Las rutas de diagnóstico se ejecutan en Node.js.
 
 ## Probar en tu equipo
 
@@ -42,7 +42,10 @@ El plan gratuito puede entrar en reposo tras 15 minutos sin tráfico. El primer 
 
 - **Xbox Cloud Gaming y GeForce NOW** abren la ficha del juego en el proveedor. En GeForce NOW, selecciona la tienda donde tengas la licencia si procede.
 - **Poki y CrazyGames** abren el juego en su sitio oficial. **Roblox** abre la experiencia oficial Brookhaven RP. Roblox puede solicitar la aplicación instalada en el dispositivo.
-- **HTML5** incluye Neon Breaker. Mueve la pala con las flechas, A/D, ratón, dedo, cruceta o joystick. Pulsa espacio o A en un mando estándar para empezar, pausar o continuar. Rompe los cuarenta bloques antes de perder tres vidas.
+- **Fortnite** está disponible desde la biblioteca y el carrusel. Abre Xbox Cloud Gaming con tu cuenta de Microsoft o usa el acceso oficial a GeForce NOW desde la ficha. Cada conexión requiere que la red, la cuenta y la región permitan ese servicio.
+- **Jugar aquí** filtra los juegos integrados. Abre la web HTTPS en línea una vez y espera a que se indique **Disponibles sin conexión**. El navegador guarda los archivos públicos necesarios mediante un service worker. Si pierdes la conexión, vuelve a la dirección inicial en el mismo navegador y elige uno de estos juegos. Borrar los datos del sitio o perder la caché requiere una nueva visita en línea. El modo sin conexión se activa en la compilación de producción.
+- **Orbit Rush** es un juego HTML5 de carreras. Cambia de carril con las flechas, el dedo, el ratón o el mando para evitar barreras y recoger aros. El récord se guarda en el navegador.
+- **Neon Breaker** es un juego HTML5 de habilidad. Mueve la pala con las flechas, A/D, ratón, dedo, cruceta o joystick. Pulsa espacio o A en un mando estándar para empezar, pausar o continuar. Rompe los cuarenta bloques antes de perder tres vidas.
 - El corazón de cada ficha se guarda en localStorage de ese navegador. La tecla **/** enfoca el buscador. El icono de expansión de la cabecera activa la pantalla completa cuando el navegador la permite.
 - Los proveedores gestionan la autenticación, las licencias, las regiones, las colas, los anuncios propios y la calidad de sus transmisiones. GameHub no solicita contraseñas externas ni añade publicidad.
 
@@ -76,10 +79,11 @@ El receptor consulta las estadísticas WebRTC durante la reproducción y ajusta 
 | components/Hub.tsx | Catálogo, carrusel, filtros, favoritos y fichas |
 | components/Connection.tsx | Pruebas desde el navegador y estado de los servicios |
 | components/Remote.tsx | Configuración local de servidores y recepción WHEP |
-| components/Arcade.tsx | Motor Canvas de Neon Breaker y controles |
+| components/Arcade.tsx, components/Orbit.tsx | Juegos Canvas y controles |
+| public/sw.js | Acceso sin conexión a los juegos propios |
 | lib/catalog.ts | Proveedores permitidos, juegos y enlaces oficiales |
 | app/api/probe/route.ts | Salud, latencia y descarga de prueba |
 | app/api/services/route.ts | Comprobación de los portales desde Node.js |
 | public/art, public/brands | Carátulas y marcas del catálogo |
 
-Las carátulas comerciales proceden del catálogo de Steam, Microsoft y de las fichas oficiales de Poki, CrazyGames y Roblox. Los títulos, marcas y gráficos comerciales pertenecen a sus titulares. La carátula de Neon Breaker procede del juego incluido. Los iconos de plataformas disponibles en Simple Icons y los iconos de interfaz de Lucide se distribuyen con sus respectivas licencias. Las fuentes Barlow y Barlow Condensed se sirven desde las dependencias de Fontsource.
+Las carátulas comerciales proceden del catálogo de Steam, Microsoft y de las fichas oficiales de Poki, CrazyGames y Roblox. Los títulos, marcas y gráficos comerciales pertenecen a sus titulares. Las carátulas de Neon Breaker y Orbit Rush proceden de los juegos incluidos. Los iconos de plataformas disponibles en Simple Icons y los iconos de interfaz de Lucide se distribuyen con sus respectivas licencias. Las fuentes Barlow y Barlow Condensed se sirven desde las dependencias de Fontsource.
